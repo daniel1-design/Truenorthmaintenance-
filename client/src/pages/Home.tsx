@@ -185,13 +185,13 @@ export default function Home() {
           <div className="container grid min-h-[650px] items-center py-20 md:min-h-[700px] md:grid-cols-[1.1fr_.9fr] md:py-24">
             <div className="max-w-2xl text-white">
               <div className="mb-6 inline-flex items-center gap-2 border-l-2 border-[#d9b36c] pl-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80">
-                Calgary's student-owned home maintenance team
+                Calgary home maintenance, made easy
               </div>
               <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white md:text-7xl">
-                A better-looking home, from top to bottom.
+                Your home, clearly cared for.
               </h1>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/82 md:text-xl">
-                Reliable home maintenance for Calgary properties — from windows and screens to gutters and siding, delivered by a local team you can count on.
+                Reliable care for the details that make your home feel like home.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="bg-[#d9b36c] px-6 text-[#142f4a] hover:bg-[#e6c17f]">
@@ -206,12 +206,13 @@ export default function Home() {
                 <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#d9b36c]" /> Reliable scheduling</span>
                 <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#d9b36c]" /> Calgary-based</span>
               </div>
+              <a href="#services" className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/65 transition-colors hover:text-white">Explore our services <ArrowRight className="h-4 w-4" /></a>
             </div>
             <div className="hidden justify-end md:flex">
               <div className="max-w-xs border border-white/20 bg-white/10 p-7 text-white backdrop-blur-sm">
                 <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-full border border-[#d9b36c] text-[#d9b36c]"><ShieldCheck className="h-6 w-6" /></div>
-                <p className="font-display text-2xl font-bold leading-tight">Professional results. Clearly better.</p>
-                <p className="mt-4 text-sm leading-relaxed text-white/70">A careful clean, a friendly crew, and one less thing on your to-do list.</p>
+                <p className="font-display text-2xl font-bold leading-tight">Professional care. Clearly better.</p>
+                <p className="mt-4 text-sm leading-relaxed text-white/70">A careful team and one less thing on your to-do list.</p>
               </div>
             </div>
           </div>
