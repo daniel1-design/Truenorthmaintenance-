@@ -35,7 +35,7 @@ const services = [
       "Keep water moving where it should. We clear leaves, dirt, and debris so your gutters can protect your roof, siding, and foundation.",
     benefits: ["Full gutter debris removal", "Downspout flow check", "Seasonal maintenance"],
     icon: Droplets,
-    image: "/manus-storage/hero-background_7105e4ca.png",
+    image: "/manus-storage/gutter-cleaning-action_d52f873f.png",
     tone: "bg-[#f2eee6]",
   },
   {
@@ -45,7 +45,7 @@ const services = [
       "We deep-clean dusty screens and repair common tears, holes, and frame issues to keep your windows looking sharp and your home protected.",
     benefits: ["Screen washing", "Mesh repair & replacement", "Pest protection"],
     icon: Wrench,
-    image: "/manus-storage/service-screen-repair_36bb9213.png",
+    image: "/manus-storage/screen-cleaning-action_c0594c41.png",
     tone: "bg-[#e9f0f2]",
   },
   {
@@ -55,7 +55,7 @@ const services = [
       "Lift away grime, pollen, and buildup from your siding with a careful clean that refreshes your home's curb appeal without the harsh treatment.",
     benefits: ["Gentle exterior washing", "Dirt & pollen removal", "Safe for common siding"],
     icon: House,
-    image: "/manus-storage/hero-background_7105e4ca.png",
+    image: "/manus-storage/gutter-cleaning-action_d52f873f.png",
     tone: "bg-[#f1eee9]",
   },
 ];
