@@ -91,7 +91,7 @@ export default function Home() {
             <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
             <div>
               <div className="font-display text-xl font-bold leading-none text-primary">True North</div>
-              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Window Cleaning</div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Exterior Care</div>
             </div>
           </a>
 
@@ -140,10 +140,10 @@ export default function Home() {
                 Calgary's student-owned exterior care team
               </div>
               <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white md:text-7xl">
-                A clearer view of home.
+                A better-looking home, from top to bottom.
               </h1>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/82 md:text-xl">
-                Professional window, gutter, screen, and siding cleaning — delivered with care by a local team you can count on.
+                Complete exterior care for Calgary homes — from windows and screens to gutters and siding, delivered by a local team you can count on.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="bg-[#d9b36c] px-6 text-[#142f4a] hover:bg-[#e6c17f]">
@@ -241,7 +241,7 @@ export default function Home() {
         <section id="contact" className="bg-[#d9b36c] py-20 md:py-24">
           <div className="container grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
             <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#142f4a]">Calgary-based. Ready when you are.</p><h2 className="max-w-2xl text-4xl leading-tight text-[#142f4a] md:text-5xl">Request a quote and make your home look clearly better.</h2><p className="mt-4 max-w-xl text-lg text-[#142f4a]/75">Tell us what you need cleaned and we'll get back to you with a straightforward, no-obligation quote.</p></div>
-            <div className="flex flex-col gap-3 sm:flex-row md:flex-col"><Button asChild size="lg" className="bg-primary px-7 text-white hover:bg-primary/90"><a href="tel:5879668739"><Phone className="mr-2 h-4 w-4" /> Call 587-966-8739</a></Button><Button asChild size="lg" variant="outline" className="border-[#142f4a] bg-transparent px-7 text-[#142f4a] hover:bg-[#142f4a]/10"><a href="mailto:info@truenorth.cleaning"><Mail className="mr-2 h-4 w-4" /> Email for a quote</a></Button></div>
+            <div className="flex flex-col gap-3 sm:flex-row md:flex-col"><Button asChild size="lg" className="bg-primary px-7 text-white hover:bg-primary/90"><a href="tel:5879668739"><Phone className="mr-2 h-4 w-4" /> Call 587-966-8739</a></Button><Button asChild size="lg" variant="outline" className="border-[#142f4a] bg-transparent px-7 text-[#142f4a] hover:bg-[#142f4a]/10"><a href="mailto:daniellembelembe70@gmail.com"><Mail className="mr-2 h-4 w-4" /> Email for a quote</a></Button></div>
           </div>
         </section>
       </main>
@@ -250,9 +250,9 @@ export default function Home() {
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9 brightness-0 invert" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Window, gutter, screen, and siding cleaning for Calgary homes and businesses.</p></div>
           <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
-          <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:info@truenorth.cleaning" className="hover:text-white">info@truenorth.cleaning</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
+          <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:daniellembelembe70@gmail.com" className="hover:text-white">daniellembelembe70@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
-        <div className="container mt-10 border-t border-white/15 pt-6 text-xs text-white/45">© 2026 True North Window Cleaning. Local. Reliable. Student-owned.</div>
+        <div className="container mt-10 border-t border-white/15 pt-6 text-xs text-white/45">© 2026 True North Exterior Care. Local. Reliable. Student-owned.</div>
       </footer>
     </div>
   );
