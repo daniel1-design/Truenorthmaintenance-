@@ -45,7 +45,7 @@ const services = [
       "We deep-clean dusty screens and repair common tears, holes, and frame issues to keep your windows looking sharp and your home protected.",
     benefits: ["Screen washing", "Mesh repair & replacement", "Pest protection"],
     icon: Wrench,
-    image: "/manus-storage/screen-cleaning-action_c0594c41.png",
+    image: "/manus-storage/screen-cleaning-workbench_a69c9d1c.png",
     tone: "bg-[#e9f0f2]",
   },
   {
@@ -55,7 +55,7 @@ const services = [
       "Lift away grime, pollen, and buildup from your siding with a careful clean that refreshes your home's curb appeal without the harsh treatment.",
     benefits: ["Gentle exterior washing", "Dirt & pollen removal", "Safe for common siding"],
     icon: House,
-    image: "/manus-storage/gutter-cleaning-action_d52f873f.png",
+    image: "/manus-storage/siding-cleaning-action_64f4a48d.png",
     tone: "bg-[#f1eee9]",
   },
 ];
