@@ -15,7 +15,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 
 const services = [
   {
@@ -78,6 +78,54 @@ const testimonials = [
   },
 ];
 
+const quoteServices = ["Window cleaning", "Gutter cleaning", "Screen cleaning & repair", "Siding cleaning"];
+
+function QuoteForm() {
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const selectedServices = form.getAll("services").join(", ") || "Not specified";
+    const subject = `Quote request from ${form.get("name") || "Calgary homeowner"}`;
+    const body = [
+      `Name: ${form.get("name") || ""}`,
+      `Phone: ${form.get("phone") || ""}`,
+      `Email: ${form.get("email") || ""}`,
+      `Address: ${form.get("address") || ""}`,
+      `Property type: ${form.get("propertyType") || ""}`,
+      `Services needed: ${selectedServices}`,
+      `Notes: ${form.get("notes") || ""}`,
+    ].join("\n");
+    window.location.href = `mailto:daniellembelembe70@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitted(true);
+  }
+
+  return (
+    <div className="rounded-sm border border-white/15 bg-[#f2f3ef] p-6 text-foreground shadow-2xl md:p-8">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Request a Quote</p><h3 className="mt-2 text-2xl text-primary">Tell us about your project.</h3></div>
+        <span className="hidden rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:inline-flex">No obligation</span>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium text-primary">Name<input required name="name" type="text" placeholder="Your name" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
+          <label className="text-sm font-medium text-primary">Phone<input required name="phone" type="tel" placeholder="587-555-0123" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium text-primary">Email<input required name="email" type="email" placeholder="you@example.com" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
+          <label className="text-sm font-medium text-primary">Property type<select name="propertyType" defaultValue="House" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary"><option>House</option><option>Townhouse</option><option>Condo</option><option>Commercial property</option></select></label>
+        </div>
+        <label className="block text-sm font-medium text-primary">Service address<input required name="address" type="text" placeholder="Street address, Calgary" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
+        <fieldset><legend className="text-sm font-medium text-primary">What can we help with?</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">{quoteServices.map((service) => <label key={service} className="flex items-center gap-2 text-sm text-foreground/75"><input type="checkbox" name="services" value={service} className="h-4 w-4 accent-[#1e3a5f]" />{service}</label>)}</div></fieldset>
+        <label className="block text-sm font-medium text-primary">Anything else we should know?<textarea name="notes" rows={3} placeholder="Timing, access notes, or other details" className="mt-1.5 w-full resize-none border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
+        <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Send My Quote Request <ArrowRight className="ml-2 h-4 w-4" /></Button>
+        {submitted && <p className="text-center text-xs text-primary">Your email app should open with your request ready to send. We’ll get back to you shortly.</p>}
+      </form>
+    </div>
+  );
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -91,7 +139,7 @@ export default function Home() {
             <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
             <div>
               <div className="font-display text-xl font-bold leading-none text-primary">True North</div>
-              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Exterior Care</div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Home Maintenance Services</div>
             </div>
           </a>
 
@@ -137,13 +185,13 @@ export default function Home() {
           <div className="container grid min-h-[650px] items-center py-20 md:min-h-[700px] md:grid-cols-[1.1fr_.9fr] md:py-24">
             <div className="max-w-2xl text-white">
               <div className="mb-6 inline-flex items-center gap-2 border-l-2 border-[#d9b36c] pl-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80">
-                Calgary's student-owned exterior care team
+                Calgary's student-owned home maintenance team
               </div>
               <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white md:text-7xl">
                 A better-looking home, from top to bottom.
               </h1>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/82 md:text-xl">
-                Complete exterior care for Calgary homes — from windows and screens to gutters and siding, delivered by a local team you can count on.
+                Reliable home maintenance for Calgary properties — from windows and screens to gutters and siding, delivered by a local team you can count on.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="bg-[#d9b36c] px-6 text-[#142f4a] hover:bg-[#e6c17f]">
@@ -226,29 +274,29 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="testimonials" className="bg-[#f2eee6] py-20 md:py-28">
+        <section id="testimonials" className="bg-[#dfe6e5] py-20 md:py-28">
           <div className="container">
             <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Good words travel</p><h2 className="text-4xl text-primary md:text-5xl">Calgary homeowners,<br />clearly satisfied.</h2></div>
               <div className="flex items-center gap-2 text-sm font-semibold text-primary"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</span> Trusted local service</div>
             </div>
             <div className="grid gap-6 md:grid-cols-3">
-              {testimonials.map((testimonial) => <Card key={testimonial.author} className="rounded-none border-[#ddd5c8] bg-[#fbfaf7] p-7 shadow-none"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</div><p className="mt-6 text-lg italic leading-relaxed text-primary">“{testimonial.quote}”</p><div className="mt-8 border-t border-[#ddd5c8] pt-4"><p className="font-semibold text-primary">{testimonial.author}</p><p className="mt-1 text-sm text-foreground/55">{testimonial.detail}</p></div></Card>)}
+              {testimonials.map((testimonial) => <Card key={testimonial.author} className="rounded-none border-[#cbd5d4] bg-[#f2f3ef] p-7 shadow-none"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#b99450] text-[#b99450]" />)}</div><p className="mt-6 text-lg italic leading-relaxed text-primary">“{testimonial.quote}”</p><div className="mt-8 border-t border-[#cbd5d4] pt-4"><p className="font-semibold text-primary">{testimonial.author}</p><p className="mt-1 text-sm text-foreground/55">{testimonial.detail}</p></div></Card>)}
             </div>
           </div>
         </section>
 
-        <section id="contact" className="bg-[#d9b36c] py-20 md:py-24">
-          <div className="container grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
-            <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#142f4a]">Calgary-based. Ready when you are.</p><h2 className="max-w-2xl text-4xl leading-tight text-[#142f4a] md:text-5xl">Request a quote and make your home look clearly better.</h2><p className="mt-4 max-w-xl text-lg text-[#142f4a]/75">Tell us what you need cleaned and we'll get back to you with a straightforward, no-obligation quote.</p></div>
-            <div className="flex flex-col gap-3 sm:flex-row md:flex-col"><Button asChild size="lg" className="bg-primary px-7 text-white hover:bg-primary/90"><a href="tel:5879668739"><Phone className="mr-2 h-4 w-4" /> Call 587-966-8739</a></Button><Button asChild size="lg" variant="outline" className="border-[#142f4a] bg-transparent px-7 text-[#142f4a] hover:bg-[#142f4a]/10"><a href="mailto:daniellembelembe70@gmail.com"><Mail className="mr-2 h-4 w-4" /> Email for a quote</a></Button></div>
+        <section id="contact" className="bg-[#17384f] py-20 text-white md:py-24">
+          <div className="container grid gap-12 md:grid-cols-[.78fr_1.22fr] md:items-start">
+            <div className="pt-4"><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#d9b36c]">Calgary-based. Ready when you are.</p><h2 className="max-w-xl text-4xl leading-tight text-white md:text-5xl">Home maintenance, made simple.</h2><p className="mt-5 max-w-md text-lg text-white/70">Tell us a little about your property and we’ll follow up with a straightforward, no-obligation quote.</p><div className="mt-8 space-y-3 text-sm text-white/70"><a href="tel:5879668739" className="flex items-center gap-3 hover:text-white"><Phone className="h-4 w-4 text-[#d9b36c]" /> 587-966-8739</a><a href="mailto:daniellembelembe70@gmail.com" className="flex items-center gap-3 hover:text-white"><Mail className="h-4 w-4 text-[#d9b36c]" /> daniellembelembe70@gmail.com</a></div></div>
+            <QuoteForm />
           </div>
         </section>
       </main>
 
       <footer className="bg-[#102f4b] py-12 text-white">
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9 brightness-0 invert" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Window, gutter, screen, and siding cleaning for Calgary homes and businesses.</p></div>
+          <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9 brightness-0 invert" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
           <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
           <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:daniellembelembe70@gmail.com" className="hover:text-white">daniellembelembe70@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
