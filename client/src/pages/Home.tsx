@@ -1,306 +1,258 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Phone, Mail, MapPin, Star, CheckCircle2 } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Droplets,
+  House,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
-/**
- * True North Window Cleaning - Professional Landing Page
- * 
- * Design Philosophy: Heritage Professional
- * - Navy blue (#1E3A5F) and cream color scheme
- * - Mountain heritage imagery and compass rose branding
- * - Clean, trustworthy, and approachable aesthetic
- * - Arete-inspired layout with service cards and testimonials
- */
+const services = [
+  {
+    title: "Window Cleaning",
+    eyebrow: "Crystal clear, inside and out",
+    description:
+      "Streak-free interior and exterior window cleaning that brings more light into your home and gives your property a polished finish.",
+    benefits: ["Interior & exterior glass", "Frames, sills & tracks", "Residential & commercial"],
+    icon: Sparkles,
+    image: "/manus-storage/service-window-cleaning_22b9c3bf.png",
+    tone: "bg-[#edf3f5]",
+  },
+  {
+    title: "Gutter Cleaning",
+    eyebrow: "Protection from the top down",
+    description:
+      "Keep water moving where it should. We clear leaves, dirt, and debris so your gutters can protect your roof, siding, and foundation.",
+    benefits: ["Full gutter debris removal", "Downspout flow check", "Seasonal maintenance"],
+    icon: Droplets,
+    image: "/manus-storage/hero-background_7105e4ca.png",
+    tone: "bg-[#f2eee6]",
+  },
+  {
+    title: "Screen Cleaning & Repair",
+    eyebrow: "Fresh air, better screens",
+    description:
+      "We deep-clean dusty screens and repair common tears, holes, and frame issues to keep your windows looking sharp and your home protected.",
+    benefits: ["Screen washing", "Mesh repair & replacement", "Pest protection"],
+    icon: Wrench,
+    image: "/manus-storage/service-screen-repair_36bb9213.png",
+    tone: "bg-[#e9f0f2]",
+  },
+  {
+    title: "Siding Cleaning",
+    eyebrow: "A better first impression",
+    description:
+      "Lift away grime, pollen, and buildup from your siding with a careful clean that refreshes your home's curb appeal without the harsh treatment.",
+    benefits: ["Gentle exterior washing", "Dirt & pollen removal", "Safe for common siding"],
+    icon: House,
+    image: "/manus-storage/hero-background_7105e4ca.png",
+    tone: "bg-[#f1eee9]",
+  },
+];
+
+const testimonials = [
+  {
+    quote: "The windows looked brand new, and the team was respectful of our home from start to finish.",
+    author: "Sarah M.",
+    detail: "Calgary homeowner",
+  },
+  {
+    quote: "Student-owned, but absolutely professional. Great communication, fair pricing, and excellent work.",
+    author: "James T.",
+    detail: "Calgary homeowner",
+  },
+  {
+    quote: "They cleaned our gutters and siding in one visit. The difference was immediate — highly recommend.",
+    author: "Maria L.",
+    detail: "Calgary homeowner",
+  },
+];
 
 export default function Home() {
-  const [activeService, setActiveService] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const services = [
-    {
-      title: "Interior & Exterior Window Cleaning",
-      description: "Professional window cleaning for residential and commercial properties. Streak-free shine, every time.",
-      icon: "🪟",
-      benefits: ["Crystal clear windows", "Improved curb appeal", "Extended window lifespan"]
-    },
-    {
-      title: "Screen Cleaning & Repair",
-      description: "Remove dust, dirt, and allergens from window screens. Professional repair and replacement available.",
-      icon: "🔧",
-      benefits: ["Remove allergens", "Improved airflow", "Protect from pests"]
-    },
-    {
-      title: "Gutter Cleaning",
-      description: "Keep your gutters flowing freely. Prevent water damage and foundation issues with regular maintenance.",
-      icon: "🌧️",
-      benefits: ["Prevent water damage", "Extend gutter lifespan", "Protect foundation"]
-    }
-  ];
-
-  const testimonials = [
-    {
-      quote: "Professional results. Clearly better. These guys transformed our home's appearance!",
-      author: "Sarah M.",
-      location: "Calgary, AB"
-    },
-    {
-      quote: "Student-owned, but absolutely professional. Reliable, friendly, and great pricing.",
-      author: "James T.",
-      location: "Calgary, AB"
-    },
-    {
-      quote: "100% satisfaction guaranteed - and they delivered. Highly recommend!",
-      author: "Maria L.",
-      location: "Calgary, AB"
-    }
-  ];
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
-        <div className="container max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North Logo" className="w-8 h-8" />
-            <div className="font-display font-bold text-lg text-primary">True North</div>
-          </div>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#services" className="text-foreground hover:text-primary transition-colors">Services</a>
-            <a href="#testimonials" className="text-foreground hover:text-primary transition-colors">Testimonials</a>
-            <a href="#contact" className="text-foreground hover:text-primary transition-colors">Contact</a>
-          </div>
-          <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-            Get Free Quote
-          </Button>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative h-[600px] md:h-[700px] overflow-hidden">
-        <img 
-          src="/manus-storage/hero-background_7105e4ca.png" 
-          alt="Professional window cleaning service" 
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-black/20" />
-        
-        <div className="relative container max-w-6xl mx-auto px-4 h-full flex flex-col justify-center">
-          <div className="max-w-2xl">
-            <p className="text-white/90 text-sm md:text-base font-semibold mb-4 uppercase tracking-wider">
-              Local. Reliable. Student-Owned.
-            </p>
-            <h1 className="text-white text-4xl md:text-6xl font-display font-bold mb-6 leading-tight">
-              Professional Results.<br />Clearly Better.
-            </h1>
-            <p className="text-white/95 text-lg md:text-xl mb-8 max-w-xl leading-relaxed">
-              True North Window Cleaning brings professional expertise and reliable service to Calgary. Your windows deserve to shine.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-base">
-                Get Your Free Quote
-              </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
-                Call: 587-966-8739
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section */}
-      <section id="services" className="py-20 md:py-32 bg-background">
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <p className="text-primary font-semibold uppercase tracking-wider text-sm mb-2">Our Services</p>
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-4">
-              Complete Window & Exterior Cleaning
-            </h2>
-            <p className="text-foreground/70 text-lg max-w-2xl mx-auto">
-              From crystal-clear windows to pristine gutters, we handle all your exterior cleaning needs with professional precision.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {services.map((service, idx) => (
-              <Card 
-                key={idx}
-                className="p-8 hover:shadow-lg transition-all duration-300 cursor-pointer border-border hover:border-primary/30"
-                onClick={() => setActiveService(idx)}
-              >
-                <div className="text-5xl mb-4">{service.icon}</div>
-                <h3 className="text-xl font-display font-bold text-foreground mb-3">
-                  {service.title}
-                </h3>
-                <p className="text-foreground/70 mb-6 leading-relaxed">
-                  {service.description}
-                </p>
-                <ul className="space-y-2">
-                  {service.benefits.map((benefit, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
-                      <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                      <span>{benefit}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
-
-          {/* Why Choose Us */}
-          <div className="bg-primary/5 border border-primary/10 rounded-lg p-8 md:p-12">
-            <h3 className="text-2xl md:text-3xl font-display font-bold text-foreground mb-8">
-              Why Choose True North?
-            </h3>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="flex gap-4">
-                <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">No Obligation Quotes</h4>
-                  <p className="text-foreground/70">Get a free estimate with no strings attached. We're confident you'll love our service.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">Competitive Pricing</h4>
-                  <p className="text-foreground/70">Professional quality at fair prices. Student-owned means better value for you.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">Friendly & Reliable</h4>
-                  <p className="text-foreground/70">We treat your home with respect and show up when we say we will.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">100% Satisfaction Guaranteed</h4>
-                  <p className="text-foreground/70">If you're not completely satisfied, we'll make it right.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section id="testimonials" className="py-20 md:py-32 bg-white">
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <p className="text-primary font-semibold uppercase tracking-wider text-sm mb-2">What Our Customers Say</p>
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground">
-              Trusted by Calgary Homeowners
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, idx) => (
-              <Card key={idx} className="p-8 border-border hover:shadow-md transition-shadow">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-primary text-primary" />
-                  ))}
-                </div>
-                <p className="text-foreground/80 text-lg mb-6 italic leading-relaxed">
-                  "{testimonial.quote}"
-                </p>
-                <div className="border-t border-border pt-4">
-                  <p className="font-semibold text-foreground">{testimonial.author}</p>
-                  <p className="text-foreground/60 text-sm">{testimonial.location}</p>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 md:py-32 bg-primary text-primary-foreground">
-        <div className="container max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">
-            Ready for Crystal-Clear Windows?
-          </h2>
-          <p className="text-lg md:text-xl mb-8 opacity-95 max-w-2xl mx-auto">
-            Get your free quote today. No obligation, competitive pricing, and 100% satisfaction guaranteed.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-base font-semibold">
-              Get Free Quote
-            </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10"
-            >
-              Call Now: 587-966-8739
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer id="contact" className="bg-foreground text-primary-foreground py-16 md:py-20">
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-12 mb-12">
-            {/* Brand */}
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-50 border-b border-[#d9dfe2] bg-[#fbfaf7]/95 backdrop-blur-md">
+        <div className="container flex h-[76px] items-center justify-between">
+          <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
+            <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
             <div>
-              <div className="flex items-center gap-2 mb-4">
-                <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North Logo" className="w-8 h-8 invert" />
-                <span className="font-display font-bold text-lg">True North</span>
+              <div className="font-display text-xl font-bold leading-none text-primary">True North</div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Window Cleaning</div>
+            </div>
+          </a>
+
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
+            <a href="#services" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Services</a>
+            <a href="#why-us" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Why True North</a>
+            <a href="#testimonials" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Reviews</a>
+            <a href="#contact" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Contact</a>
+          </nav>
+
+          <div className="hidden md:block">
+            <Button asChild className="bg-primary px-5 text-primary-foreground shadow-sm hover:bg-primary/90">
+              <a href="#contact">Request a Quote <ArrowRight className="ml-2 h-4 w-4" /></a>
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            className="rounded-md p-2 text-primary md:hidden"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+        {menuOpen && (
+          <nav className="border-t border-[#d9dfe2] bg-[#fbfaf7] px-6 py-5 md:hidden" aria-label="Mobile navigation">
+            <div className="flex flex-col gap-4 text-sm font-medium">
+              <a href="#services" onClick={closeMenu}>Services</a>
+              <a href="#why-us" onClick={closeMenu}>Why True North</a>
+              <a href="#testimonials" onClick={closeMenu}>Reviews</a>
+              <a href="#contact" onClick={closeMenu}>Contact</a>
+              <Button asChild className="mt-2 w-full bg-primary text-primary-foreground"><a href="#contact" onClick={closeMenu}>Request a Quote</a></Button>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main id="top">
+        <section className="relative isolate overflow-hidden bg-primary">
+          <img src="/manus-storage/hero-background_7105e4ca.png" alt="Rocky Mountain landscape near Calgary" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,37,63,.93)_0%,rgba(16,50,78,.78)_48%,rgba(16,50,78,.22)_100%)]" />
+          <div className="container grid min-h-[650px] items-center py-20 md:min-h-[700px] md:grid-cols-[1.1fr_.9fr] md:py-24">
+            <div className="max-w-2xl text-white">
+              <div className="mb-6 inline-flex items-center gap-2 border-l-2 border-[#d9b36c] pl-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80">
+                Calgary's student-owned exterior care team
               </div>
-              <p className="text-primary-foreground/80 text-sm leading-relaxed">
-                Professional window cleaning for Calgary. Local, reliable, student-owned.
+              <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white md:text-7xl">
+                A clearer view of home.
+              </h1>
+              <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/82 md:text-xl">
+                Professional window, gutter, screen, and siding cleaning — delivered with care by a local team you can count on.
               </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="bg-[#d9b36c] px-6 text-[#142f4a] hover:bg-[#e6c17f]">
+                  <a href="#contact">Request a Quote <ArrowRight className="ml-2 h-4 w-4" /></a>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white/60 bg-transparent px-6 text-white hover:bg-white/10">
+                  <a href="tel:5879668739"><Phone className="mr-2 h-4 w-4" /> 587-966-8739</a>
+                </Button>
+              </div>
+              <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75">
+                <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#d9b36c]" /> Free estimates</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#d9b36c]" /> Reliable scheduling</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#d9b36c]" /> Calgary-based</span>
+              </div>
             </div>
-
-            {/* Quick Links */}
-            <div>
-              <h4 className="font-semibold mb-4">Services</h4>
-              <ul className="space-y-2 text-sm text-primary-foreground/80">
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">Window Cleaning</a></li>
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">Screen Repair</a></li>
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">Gutter Cleaning</a></li>
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-primary-foreground/80">
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">About Us</a></li>
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">Testimonials</a></li>
-                <li><a href="#" className="hover:text-primary-foreground transition-colors">Contact</a></li>
-              </ul>
-            </div>
-
-            {/* Contact */}
-            <div>
-              <h4 className="font-semibold mb-4">Contact</h4>
-              <ul className="space-y-3 text-sm text-primary-foreground/80">
-                <li className="flex items-center gap-2">
-                  <Phone className="w-4 h-4" />
-                  <a href="tel:5879668739" className="hover:text-primary-foreground transition-colors">587-966-8739</a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  <a href="mailto:info@truenorth.cleaning" className="hover:text-primary-foreground transition-colors">info@truenorth.cleaning</a>
-                </li>
-                <li className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 mt-0.5" />
-                  <span>Calgary, AB</span>
-                </li>
-              </ul>
+            <div className="hidden justify-end md:flex">
+              <div className="max-w-xs border border-white/20 bg-white/10 p-7 text-white backdrop-blur-sm">
+                <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-full border border-[#d9b36c] text-[#d9b36c]"><ShieldCheck className="h-6 w-6" /></div>
+                <p className="font-display text-2xl font-bold leading-tight">Professional results. Clearly better.</p>
+                <p className="mt-4 text-sm leading-relaxed text-white/70">A careful clean, a friendly crew, and one less thing on your to-do list.</p>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="border-t border-primary-foreground/20 pt-8">
-            <p className="text-center text-sm text-primary-foreground/60">
-              © 2026 True North Window Cleaning. All rights reserved. | Local. Reliable. Student-Owned.
-            </p>
+        <section id="services" className="bg-[#fbfaf7] py-20 md:py-28">
+          <div className="container">
+            <div className="mb-14 max-w-2xl">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">What we do</p>
+              <h2 className="text-4xl leading-tight text-primary md:text-5xl">One trusted team for the outside of your home.</h2>
+              <p className="mt-5 text-lg text-foreground/65">From glass to gutters, we make the details that define your home look their best.</p>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {services.map((service) => {
+                const Icon = service.icon;
+                return (
+                  <Card key={service.title} className={`group overflow-hidden rounded-none border-0 shadow-none ${service.tone}`}>
+                    <div className="grid min-h-[290px] md:grid-cols-[.9fr_1.1fr]">
+                      <div className="relative min-h-[220px] overflow-hidden">
+                        <img src={service.image} alt={service.title} className="h-full w-full object-cover grayscale-[15%] transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-primary/15" />
+                      </div>
+                      <div className="flex flex-col justify-center p-7 md:p-8">
+                        <div className="mb-4 flex items-center gap-3 text-primary"><Icon className="h-5 w-5" /><span className="text-[11px] font-bold uppercase tracking-[0.2em]">{service.eyebrow}</span></div>
+                        <h3 className="text-2xl text-primary">{service.title}</h3>
+                        <p className="mt-3 text-[15px] leading-relaxed text-foreground/70">{service.description}</p>
+                        <ul className="mt-5 space-y-2 text-sm text-foreground/75">
+                          {service.benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> {benefit}</li>)}
+                        </ul>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
           </div>
+        </section>
+
+        <section id="why-us" className="border-y border-white/10 bg-primary py-20 text-white md:py-24">
+          <div className="container grid gap-12 md:grid-cols-[.8fr_1.2fr] md:items-center">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#d9b36c]">The True North difference</p>
+              <h2 className="text-4xl leading-tight text-white md:text-5xl">Small team.<br />High standards.</h2>
+              <p className="mt-5 max-w-md text-white/70">We started True North to create a service experience that feels personal, dependable, and worth recommending.</p>
+            </div>
+            <div className="grid gap-8 sm:grid-cols-2">
+              {[
+                ["01", "Student-owned", "Local work ethic, honest communication, and real pride in every job."],
+                ["02", "Careful by default", "We treat your home, landscaping, and time with respect."],
+                ["03", "Easy to book", "Clear quotes, simple scheduling, and no confusing sales pitch."],
+                ["04", "Built to return", "Seasonal exterior care that keeps your property looking its best."],
+              ].map(([number, title, text]) => (
+                <div key={number} className="border-t border-white/20 pt-4">
+                  <div className="mb-4 text-sm text-[#d9b36c]">{number}</div>
+                  <h3 className="text-xl text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/65">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="testimonials" className="bg-[#f2eee6] py-20 md:py-28">
+          <div className="container">
+            <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+              <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Good words travel</p><h2 className="text-4xl text-primary md:text-5xl">Calgary homeowners,<br />clearly satisfied.</h2></div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-primary"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</span> Trusted local service</div>
+            </div>
+            <div className="grid gap-6 md:grid-cols-3">
+              {testimonials.map((testimonial) => <Card key={testimonial.author} className="rounded-none border-[#ddd5c8] bg-[#fbfaf7] p-7 shadow-none"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</div><p className="mt-6 text-lg italic leading-relaxed text-primary">“{testimonial.quote}”</p><div className="mt-8 border-t border-[#ddd5c8] pt-4"><p className="font-semibold text-primary">{testimonial.author}</p><p className="mt-1 text-sm text-foreground/55">{testimonial.detail}</p></div></Card>)}
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="bg-[#d9b36c] py-20 md:py-24">
+          <div className="container grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
+            <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#142f4a]">Calgary-based. Ready when you are.</p><h2 className="max-w-2xl text-4xl leading-tight text-[#142f4a] md:text-5xl">Request a quote and make your home look clearly better.</h2><p className="mt-4 max-w-xl text-lg text-[#142f4a]/75">Tell us what you need cleaned and we'll get back to you with a straightforward, no-obligation quote.</p></div>
+            <div className="flex flex-col gap-3 sm:flex-row md:flex-col"><Button asChild size="lg" className="bg-primary px-7 text-white hover:bg-primary/90"><a href="tel:5879668739"><Phone className="mr-2 h-4 w-4" /> Call 587-966-8739</a></Button><Button asChild size="lg" variant="outline" className="border-[#142f4a] bg-transparent px-7 text-[#142f4a] hover:bg-[#142f4a]/10"><a href="mailto:info@truenorth.cleaning"><Mail className="mr-2 h-4 w-4" /> Email for a quote</a></Button></div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-[#102f4b] py-12 text-white">
+        <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9 brightness-0 invert" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Window, gutter, screen, and siding cleaning for Calgary homes and businesses.</p></div>
+          <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
+          <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:info@truenorth.cleaning" className="hover:text-white">info@truenorth.cleaning</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
+        <div className="container mt-10 border-t border-white/15 pt-6 text-xs text-white/45">© 2026 True North Window Cleaning. Local. Reliable. Student-owned.</div>
       </footer>
     </div>
   );
