@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import WorkerAccess from "./pages/WorkerAccess";
 import WorkerPortal from "./pages/WorkerPortal";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/worker-access"} component={WorkerAccess} />
       <Route path={"/team"} component={WorkerPortal} />
       <Route path={"/team/jobs"} component={WorkerPortal} />
       <Route path={"/404"} component={NotFound} />

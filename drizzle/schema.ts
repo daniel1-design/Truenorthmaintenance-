@@ -38,3 +38,15 @@ export const doorVisits = mysqlTable("door_visits", {
 
 export type DoorVisit = typeof doorVisits.$inferSelect;
 export type InsertDoorVisit = typeof doorVisits.$inferInsert;
+
+export const workerAccess = mysqlTable("worker_access", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  status: mysqlEnum("status", ["pending", "approved", "denied"]).default("pending").notNull(),
+  requestedAt: timestamp("requestedAt").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewedAt"),
+  reviewedBy: int("reviewedBy"),
+});
+
+export type WorkerAccess = typeof workerAccess.$inferSelect;
+export type InsertWorkerAccess = typeof workerAccess.$inferInsert;

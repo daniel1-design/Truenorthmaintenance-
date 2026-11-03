@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertDoorVisit, InsertUser, doorVisits, users } from "../drizzle/schema";
+import { InsertDoorVisit, InsertUser, doorVisits, users, workerAccess } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -109,5 +109,35 @@ export async function updateDoorVisit(id: number, input: Partial<InsertDoorVisit
   if (!db) throw new Error("Database is not available");
   await db.update(doorVisits).set(input).where(eq(doorVisits.id, id));
   const rows = await db.select().from(doorVisits).where(eq(doorVisits.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function getWorkerAccess(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select({ access: workerAccess, user: users }).from(workerAccess).innerJoin(users, eq(workerAccess.userId, users.id)).where(eq(workerAccess.userId, userId)).limit(1);
+  return rows[0];
+}
+
+export async function ensureWorkerAccess(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const existing = await getWorkerAccess(userId);
+  if (existing) return existing;
+  await db.insert(workerAccess).values({ userId, status: "pending" });
+  return getWorkerAccess(userId);
+}
+
+export async function listPendingWorkerAccess() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ access: workerAccess, user: users }).from(workerAccess).innerJoin(users, eq(workerAccess.userId, users.id)).where(eq(workerAccess.status, "pending")).orderBy(desc(workerAccess.requestedAt));
+}
+
+export async function decideWorkerAccess(id: number, status: "approved" | "denied", reviewedBy: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(workerAccess).set({ status, reviewedAt: new Date(), reviewedBy }).where(eq(workerAccess.id, id));
+  const rows = await db.select().from(workerAccess).where(eq(workerAccess.id, id)).limit(1);
   return rows[0];
 }

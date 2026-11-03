@@ -149,6 +149,7 @@ export default function Home() {
             <a href="#why-us" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Why True North</a>
             <a href="#testimonials" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Reviews</a>
             <a href="#contact" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Contact</a>
+            <a href="/worker-access" className="text-sm font-medium text-foreground/55 transition-colors hover:text-primary">Worker access</a>
           </nav>
 
           <div className="hidden md:block">
@@ -173,6 +174,7 @@ export default function Home() {
               <a href="#why-us" onClick={closeMenu}>Why True North</a>
               <a href="#testimonials" onClick={closeMenu}>Reviews</a>
               <a href="#contact" onClick={closeMenu}>Contact</a>
+              <a href="/worker-access" onClick={closeMenu}>Worker access</a>
               <Button asChild className="mt-2 w-full bg-primary text-primary-foreground"><a href="#contact" onClick={closeMenu}>Request a Quote</a></Button>
             </div>
           </nav>

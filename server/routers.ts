@@ -1,9 +1,35 @@
 import { COOKIE_NAME } from "@shared/const";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { notifyOwner } from "./_core/notification";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { insertDoorVisit, listDoorVisits, updateDoorVisit } from "./db";
+import {
+  decideWorkerAccess,
+  ensureWorkerAccess,
+  getWorkerAccess,
+  insertDoorVisit,
+  listDoorVisits,
+  listPendingWorkerAccess,
+  updateDoorVisit,
+} from "./db";
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin approval is required." });
+  }
+  return next();
+});
+
+const approvedWorkerProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  if (ctx.user.role === "admin") return next();
+  const access = await getWorkerAccess(ctx.user.id);
+  if (access?.access.status !== "approved") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Your worker access is waiting for approval." });
+  }
+  return next();
+});
 
 const visitInput = z.object({
   address: z.string().min(3).max(320),
@@ -31,8 +57,30 @@ export const appRouter = router({
   }),
 
   worker: router({
-    listVisits: protectedProcedure.query(() => listDoorVisits()),
-    createVisit: protectedProcedure.input(visitInput).mutation(({ input, ctx }) =>
+    accessStatus: protectedProcedure.query(({ ctx }) => {
+      if (ctx.user.role === "admin") return { status: "approved" as const, access: null, isAdmin: true };
+      return getWorkerAccess(ctx.user.id).then((result) => ({ status: result?.access.status ?? null, access: result?.access ?? null, isAdmin: false }));
+    }),
+    requestAccess: protectedProcedure.mutation(async ({ ctx }) => {
+      if (ctx.user.role === "admin") return { status: "approved" as const, created: false };
+      const existing = await getWorkerAccess(ctx.user.id);
+      if (existing) return { status: existing.access.status, created: false };
+      await ensureWorkerAccess(ctx.user.id);
+      let ownerNotified = false;
+      try {
+        ownerNotified = await notifyOwner({
+          title: "New True North worker access request",
+          content: `A new worker is requesting access to the True North field desk.\n\nName: ${ctx.user.name || "Not provided"}\nEmail: ${ctx.user.email || "Not provided"}\n\nApprove or deny this request from the worker approvals area. Owner contact: daniellembelembe70@gmail.com`,
+        });
+      } catch (error) {
+        console.warn("[WorkerAccess] Request saved but owner notification failed", error);
+      }
+      return { status: "pending" as const, created: true, ownerNotified };
+    }),
+    listPendingAccess: adminProcedure.query(() => listPendingWorkerAccess()),
+    decideAccess: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "denied"]) })).mutation(({ input, ctx }) => decideWorkerAccess(input.id, input.status, ctx.user.id)),
+    listVisits: approvedWorkerProcedure.query(() => listDoorVisits()),
+    createVisit: approvedWorkerProcedure.input(visitInput).mutation(({ input, ctx }) =>
       insertDoorVisit({
         ...input,
         createdBy: ctx.user.id,
@@ -44,7 +92,7 @@ export const appRouter = router({
         scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null,
       }),
     ),
-    updateVisit: protectedProcedure
+    updateVisit: approvedWorkerProcedure
       .input(visitInput.partial().extend({ id: z.number().int().positive() }))
       .mutation(({ input }) => {
         const { id, scheduledAt, ...rest } = input;

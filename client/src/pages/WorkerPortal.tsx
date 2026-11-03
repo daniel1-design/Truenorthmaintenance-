@@ -1,3 +1,4 @@
+import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { MapView } from "@/components/Map";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Check, CircleAlert, Clock3, Home, MapPin, Navigation, Phone, Plus, Save
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { WorkerAccessCard } from "./WorkerAccess";
 
 const CALGARY = { lat: 51.0447, lng: -114.0719 };
 
@@ -28,9 +30,28 @@ type Visit = {
   phone: string | null;
   service: string | null;
   notes: string | null;
-  scheduledAt: Date | string | null;
-  createdAt: Date | string;
+  scheduledAt: Date | string | number | null;
+  createdAt: Date | string | number;
 };
+
+const OFFLINE_VISITS_KEY = "true-north-offline-visits";
+
+function readOfflineVisits(): Visit[] {
+  try {
+    const raw = localStorage.getItem(OFFLINE_VISITS_KEY);
+    return raw ? (JSON.parse(raw) as Visit[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOfflineVisits(visits: Visit[]) {
+  try {
+    localStorage.setItem(OFFLINE_VISITS_KEY, JSON.stringify(visits));
+  } catch {
+    // Local storage may be unavailable in private browsing; the online path still works.
+  }
+}
 
 const outcomeMeta: Record<Outcome, { label: string; short: string; color: string; icon: typeof Check }> = {
   no_answer: { label: "No answer", short: "No answer", color: "#c28b36", icon: Clock3 },
@@ -50,6 +71,7 @@ function outcomeBadge(outcome: Outcome) {
 
 function WorkerPortalContent() {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
   const formRef = useRef<HTMLFormElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -58,10 +80,20 @@ function WorkerPortalContent() {
   const [outcome, setOutcome] = useState<Outcome>("no_answer");
   const [addressQuery, setAddressQuery] = useState("");
   const [addressFilter, setAddressFilter] = useState("");
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
+  const [offlineVisits, setOfflineVisits] = useState<Visit[]>(readOfflineVisits);
   const [portalLocation] = useLocation();
 
   const visitsQuery = trpc.worker.listVisits.useQuery(undefined, { refetchOnWindowFocus: false });
   const utils = trpc.useUtils();
+  const pendingAccessQuery = trpc.worker.listPendingAccess.useQuery(undefined, { enabled: user?.role === "admin", refetchOnWindowFocus: false });
+  const decideAccess = trpc.worker.decideAccess.useMutation({
+    onSuccess: async () => {
+      await pendingAccessQuery.refetch();
+      toast.success("Worker access updated");
+    },
+    onError: (error) => toast.error(error.message || "Could not update access"),
+  });
   const createVisit = trpc.worker.createVisit.useMutation({
     onSuccess: async (visit) => {
       await utils.worker.listVisits.invalidate();
@@ -74,7 +106,7 @@ function WorkerPortalContent() {
     onError: (error) => toast.error(error.message || "Could not save this visit"),
   });
 
-  const visits = (visitsQuery.data ?? []) as Visit[];
+  const visits = useMemo(() => [...offlineVisits, ...((visitsQuery.data ?? []) as Visit[])], [offlineVisits, visitsQuery.data]);
   const soldJobs = useMemo(() => visits.filter((visit) => visit.outcome === "sold").sort((a, b) => Number(new Date(a.scheduledAt ?? 0)) - Number(new Date(b.scheduledAt ?? 0))), [visits]);
   const visibleVisits = useMemo(() => {
     const query = addressFilter.trim().toLowerCase();
@@ -86,6 +118,53 @@ function WorkerPortalContent() {
       window.setTimeout(() => document.getElementById("jobs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     }
   }, [portalLocation]);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOnline || offlineVisits.length === 0 || createVisit.isPending) return;
+    let cancelled = false;
+    const sync = async () => {
+      const remaining = [...offlineVisits];
+      for (const visit of offlineVisits) {
+        try {
+          await createVisit.mutateAsync({
+            address: visit.address,
+            city: visit.city,
+            postalCode: visit.postalCode || undefined,
+            latitude: visit.latitude,
+            longitude: visit.longitude,
+            outcome: visit.outcome,
+            customerName: visit.customerName || undefined,
+            phone: visit.phone || undefined,
+            service: visit.service || undefined,
+            notes: visit.notes || undefined,
+            scheduledAt: visit.scheduledAt ? new Date(visit.scheduledAt).getTime() : null,
+          });
+          const index = remaining.findIndex((item) => item.id === visit.id);
+          if (index >= 0) remaining.splice(index, 1);
+          if (!cancelled) {
+            setOfflineVisits([...remaining]);
+            writeOfflineVisits(remaining);
+          }
+        } catch {
+          break;
+        }
+      }
+      if (!cancelled && remaining.length < offlineVisits.length) toast.success("Offline door visits synced");
+    };
+    void sync();
+    return () => { cancelled = true; };
+  }, [createVisit, isOnline, offlineVisits]);
 
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
@@ -129,9 +208,9 @@ function WorkerPortalContent() {
     const address = String(form.get("address") || "").trim();
     if (!address) return;
     try {
-      const point = await geocodeAddress(address);
+      const point = isOnline ? await geocodeAddress(address) : CALGARY;
       const scheduledValue = outcome === "sold" ? String(form.get("scheduledAt") || "") : "";
-      createVisit.mutate({
+      const visitInput = {
         address,
         city: "Calgary",
         postalCode: String(form.get("postalCode") || "") || undefined,
@@ -143,7 +222,30 @@ function WorkerPortalContent() {
         service: String(form.get("service") || "") || undefined,
         notes: String(form.get("notes") || "") || undefined,
         scheduledAt: scheduledValue ? new Date(scheduledValue).getTime() : null,
-      });
+      };
+      if (!isOnline) {
+        const localVisit: Visit = {
+          ...visitInput,
+          id: -Date.now(),
+          postalCode: visitInput.postalCode || null,
+          customerName: visitInput.customerName || null,
+          phone: visitInput.phone || null,
+          service: visitInput.service || null,
+          notes: visitInput.notes || null,
+          scheduledAt: visitInput.scheduledAt,
+          createdAt: Date.now(),
+        };
+        const nextOffline = [localVisit, ...offlineVisits];
+        setOfflineVisits(nextOffline);
+        writeOfflineVisits(nextOffline);
+        formRef.current?.reset();
+        setOutcome("no_answer");
+        setAddressQuery("");
+        setSelectedVisit(localVisit);
+        toast.success("Saved offline — it will sync when you reconnect");
+      } else {
+        createVisit.mutate(visitInput);
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not find that address");
     }
@@ -184,6 +286,8 @@ function WorkerPortalContent() {
       </div>
 
       <main className="mx-auto max-w-[1500px] space-y-8 px-5 py-7 md:px-10">
+        {(!isOnline || offlineVisits.length > 0) && <div className={cn("flex items-start gap-3 rounded-sm border p-4 text-sm", isOnline ? "border-[#c5dcd4] bg-[#eef7f3] text-[#1f7a62]" : "border-[#e3d7bd] bg-[#fbf6e8] text-[#6c5a37]")}><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><p><strong>{isOnline ? "Back online." : "Offline mode."}</strong> {offlineVisits.length > 0 ? `${offlineVisits.length} door visit${offlineVisits.length === 1 ? " is" : "s are"} queued and will sync automatically.` : "New door outcomes will be saved on this device and uploaded when Wi-Fi or data returns."}</p></div>}
+        {user?.role === "admin" && (pendingAccessQuery.data?.length ?? 0) > 0 && <Card className="rounded-sm border-[#e3d7bd] bg-[#fffaf0] p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#b57824]">Owner approval</p><h2 className="mt-1 font-display text-2xl font-bold text-[#17384f]">Worker access requests</h2><p className="mt-1 text-sm text-[#71808b]">Approve only people you want to see customer addresses and job details.</p></div><Badge className="border-0 bg-[#fbf3df] text-[#a26e1e]">{pendingAccessQuery.data?.length} waiting</Badge></div><div className="mt-4 grid gap-3 lg:grid-cols-2">{pendingAccessQuery.data?.map(({ access, user: requestUser }) => <div key={access.id} className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#eadfca] bg-white p-4"><div><p className="font-semibold text-[#17384f]">{requestUser.name || "Unnamed worker"}</p><p className="mt-1 text-sm text-[#71808b]">{requestUser.email || "No email provided"}</p><p className="mt-2 text-xs text-[#9a8b6b]">Requested {new Date(access.requestedAt).toLocaleString()}</p></div><div className="flex gap-2"><Button size="sm" className="bg-[#1f7a62] text-white hover:bg-[#17634f]" disabled={decideAccess.isPending} onClick={() => decideAccess.mutate({ id: access.id, status: "approved" })}><Check className="mr-1.5 h-4 w-4" /> Approve</Button><Button size="sm" variant="outline" className="border-[#d8d5cc] bg-transparent text-[#71808b]" disabled={decideAccess.isPending} onClick={() => decideAccess.mutate({ id: access.id, status: "denied" })}>Deny</Button></div></div>)}</div></Card>}
         <section className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_420px]">
           <Card className="overflow-hidden rounded-sm border-[#d8d5cc] bg-white p-0 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e1d9] px-5 py-4">
@@ -221,5 +325,15 @@ function WorkerPortalContent() {
 }
 
 export default function WorkerPortal() {
-  return <DashboardLayout><WorkerPortalContent /></DashboardLayout>;
+  return <DashboardLayout><WorkerPortalGate /></DashboardLayout>;
+}
+
+function WorkerPortalGate() {
+  const { user, loading } = useAuth();
+  const accessQuery = trpc.worker.accessStatus.useQuery(undefined, { enabled: Boolean(user), refetchOnWindowFocus: false });
+
+  if (loading || (user && accessQuery.isLoading)) return <div className="min-h-screen bg-[#f4f1ea]" />;
+  if (!user) return null;
+  if (user.role !== "admin" && accessQuery.data?.status !== "approved") return <WorkerAccessCard compact />;
+  return <WorkerPortalContent />;
 }
