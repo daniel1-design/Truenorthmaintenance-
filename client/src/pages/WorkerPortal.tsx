@@ -77,6 +77,8 @@ function WorkerPortalContent() {
   const markersRef = useRef<google.maps.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<Visit | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<google.maps.LatLngLiteral | null>(null);
+  const [selectedPointLabel, setSelectedPointLabel] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome>("no_answer");
   const [addressQuery, setAddressQuery] = useState("");
   const [addressFilter, setAddressFilter] = useState("");
@@ -202,13 +204,43 @@ function WorkerPortalContent() {
     });
   }
 
+  async function reverseGeocodePoint(point: google.maps.LatLngLiteral) {
+    if (!window.google) return "Map pin selected";
+    const geocoder = new google.maps.Geocoder();
+    return new Promise<string>((resolve) => {
+      geocoder.geocode({ location: point }, (results, status) => {
+        if (status === "OK" && results?.[0]?.formatted_address) resolve(results[0].formatted_address.replace(/, Canada$/, ""));
+        else resolve("Map pin selected");
+      });
+    });
+  }
+
+  async function handleMapTap(point: google.maps.LatLngLiteral) {
+    setSelectedVisit(null);
+    setSelectedPoint(point);
+    const label = isOnline ? await reverseGeocodePoint(point) : "Map pin selected (offline)";
+    setSelectedPointLabel(label);
+    setAddressQuery(label);
+  }
+
+  function chooseDoorOutcome(nextOutcome: Outcome, visit?: Visit) {
+    setOutcome(nextOutcome);
+    if (visit) {
+      setSelectedVisit(visit);
+      setSelectedPoint({ lat: visit.latitude, lng: visit.longitude });
+      setSelectedPointLabel(visit.address);
+      setAddressQuery(visit.address);
+    }
+    window.setTimeout(() => document.getElementById("log-visit")?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const address = String(form.get("address") || "").trim();
     if (!address) return;
     try {
-      const point = isOnline ? await geocodeAddress(address) : CALGARY;
+      const point = selectedPoint ?? (isOnline ? await geocodeAddress(address) : CALGARY);
       const scheduledValue = outcome === "sold" ? String(form.get("scheduledAt") || "") : "";
       const visitInput = {
         address,
@@ -291,11 +323,11 @@ function WorkerPortalContent() {
         <section className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_420px]">
           <Card className="overflow-hidden rounded-sm border-[#d8d5cc] bg-white p-0 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e1d9] px-5 py-4">
-              <div><div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#b57824]" /><h2 className="font-display text-2xl font-bold text-[#17384f]">Door coverage map</h2></div><p className="mt-1 text-sm text-[#71808b]">Click a colored marker to open the property record.</p></div>
+              <div><div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#b57824]" /><h2 className="font-display text-2xl font-bold text-[#17384f]">Door coverage map</h2></div><p className="mt-1 text-sm text-[#71808b]">Tap a logged marker to review it, or tap any house area to start a new door log.</p></div>
               <div className="flex flex-wrap gap-2 text-[11px] font-semibold"><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-[#c28b36]" /> No answer</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-[#7b8792]" /> Not interested</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-[#1f7a62]" /> Sold</span></div>
             </div>
-            <MapView className="h-[540px]" initialCenter={CALGARY} initialZoom={12} onMapReady={(map) => { mapRef.current = map; setMapReady(true); }} />
-            {selectedVisit && <div className="border-t border-[#e4e1d9] bg-[#f7f5ef] px-5 py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8b959c]">Selected property</p><h3 className="mt-1 text-lg font-semibold text-[#17384f]">{selectedVisit.address}</h3><p className="mt-1 text-sm text-[#71808b]">{selectedVisit.customerName || "No customer name recorded"}{selectedVisit.phone ? ` · ${selectedVisit.phone}` : ""}</p></div><div className="flex items-center gap-2">{outcomeBadge(selectedVisit.outcome)}<button aria-label="Close selected property" className="rounded-full p-1 text-[#71808b] hover:bg-white" onClick={() => setSelectedVisit(null)}><X className="h-4 w-4" /></button></div></div><div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#53636e]"><span>{selectedVisit.service || "Service not specified"}</span>{selectedVisit.scheduledAt && <span className="flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-[#b57824]" /> {displayDate(selectedVisit.scheduledAt)}</span>}{selectedVisit.notes && <span className="max-w-xl truncate">{selectedVisit.notes}</span>}</div></div>}
+            <MapView className="h-[540px]" initialCenter={CALGARY} initialZoom={12} onMapClick={handleMapTap} onMapReady={(map) => { mapRef.current = map; setMapReady(true); }} />
+            {(selectedVisit || selectedPointLabel) && <div className="border-t border-[#e4e1d9] bg-[#f7f5ef] px-5 py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8b959c]">{selectedVisit ? "Selected property" : "New house selected"}</p><h3 className="mt-1 text-lg font-semibold text-[#17384f]">{selectedVisit?.address || selectedPointLabel}</h3><p className="mt-1 text-sm text-[#71808b]">{selectedVisit ? `${selectedVisit.customerName || "No customer name recorded"}${selectedVisit.phone ? ` · ${selectedVisit.phone}` : ""}` : "Choose the door outcome below, then add client details."}</p></div><div className="flex items-center gap-2">{selectedVisit && outcomeBadge(selectedVisit.outcome)}<button aria-label="Close selected property" className="rounded-full p-1 text-[#71808b] hover:bg-white" onClick={() => { setSelectedVisit(null); setSelectedPoint(null); setSelectedPointLabel(null); }}><X className="h-4 w-4" /></button></div></div><div className="mt-4 flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-[#71808b]">Log as</span>{(Object.keys(outcomeMeta) as Outcome[]).map((key) => { const MetaIcon = outcomeMeta[key].icon; return <Button key={key} type="button" size="sm" variant="outline" className="border-[#cfd5d3] bg-white text-[#17384f] hover:border-[#17384f]" onClick={() => chooseDoorOutcome(key, selectedVisit || undefined)}><MetaIcon className="mr-1.5 h-3.5 w-3.5" /> {outcomeMeta[key].short}</Button>; })}<Button type="button" size="sm" className="ml-auto bg-[#17384f] text-white hover:bg-[#214f6c]" onClick={() => chooseDoorOutcome(outcome, selectedVisit || undefined)}>Add details</Button></div>{selectedVisit && <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#53636e]"><span>{selectedVisit.service || "Service not specified"}</span>{selectedVisit.scheduledAt && <span className="flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-[#b57824]" /> {displayDate(selectedVisit.scheduledAt)}</span>}{selectedVisit.notes && <span className="max-w-xl truncate">{selectedVisit.notes}</span>}</div>}</div>}
           </Card>
 
           <Card id="log-visit" className="rounded-sm border-[#d8d5cc] bg-[#fbfaf7] p-6 shadow-sm">

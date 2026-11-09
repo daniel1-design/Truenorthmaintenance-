@@ -114,6 +114,7 @@ interface MapViewProps {
   initialCenter?: google.maps.LatLngLiteral;
   initialZoom?: number;
   onMapReady?: (map: google.maps.Map) => void;
+  onMapClick?: (position: google.maps.LatLngLiteral) => void;
 }
 
 export function MapView({
@@ -121,6 +122,7 @@ export function MapView({
   initialCenter = { lat: 37.7749, lng: -122.4194 },
   initialZoom = 12,
   onMapReady,
+  onMapClick,
 }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<google.maps.Map | null>(null);
@@ -134,12 +136,19 @@ export function MapView({
     map.current = new window.google.maps.Map(mapContainer.current, {
       zoom: initialZoom,
       center: initialCenter,
-      mapTypeControl: true,
+      mapTypeControl: false,
       fullscreenControl: true,
       zoomControl: true,
-      streetViewControl: true,
+      streetViewControl: false,
+      clickableIcons: false,
+      gestureHandling: "greedy",
       mapId: "DEMO_MAP_ID",
     });
+    if (onMapClick) {
+      map.current.addListener("click", (event: google.maps.MapMouseEvent) => {
+        if (event.latLng) onMapClick({ lat: event.latLng.lat(), lng: event.latLng.lng() });
+      });
+    }
     if (onMapReady) {
       onMapReady(map.current);
     }
