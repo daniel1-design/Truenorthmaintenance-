@@ -45,6 +45,17 @@ const visitInput = z.object({
   scheduledAt: z.number().int().positive().optional().nullable(),
 });
 
+const grinderSignupInput = z.object({
+  name: z.string().min(2).max(160),
+  address: z.string().min(5).max(320),
+  postalCode: z.string().min(3).max(16),
+  email: z.string().email().max(320),
+  phone: z.string().min(7).max(32),
+  preferredContact: z.enum(["phone", "email", "text"]),
+  snowAreas: z.array(z.enum(["walkway", "steps", "driveway", "sidewalk"])).min(1).max(4),
+  notes: z.string().max(2000).optional(),
+});
+
 export const appRouter = router({
   system: systemRouter,
   auth: router({
@@ -101,6 +112,33 @@ export const appRouter = router({
           scheduledAt: scheduledAt === undefined ? undefined : scheduledAt ? new Date(scheduledAt) : null,
         });
       }),
+  }),
+  grinder: router({
+    submitSignup: publicProcedure.input(grinderSignupInput).mutation(async ({ input }) => {
+      let ownerNotified = false;
+      try {
+        ownerNotified = await notifyOwner({
+          title: `New Grinder house sign-up: ${input.name}`,
+          content: [
+            "A homeowner signed their house up for The Grinder high school snow-shovelling program.",
+            "",
+            `Name: ${input.name}`,
+            `Address: ${input.address}, ${input.postalCode}`,
+            `Email: ${input.email}`,
+            `Phone: ${input.phone}`,
+            `Preferred contact: ${input.preferredContact}`,
+            `Snow areas: ${input.snowAreas.join(", ")}`,
+            `Notes: ${input.notes || "None"}`,
+            "",
+            "Owner follow-up: contact the homeowner to confirm availability and pricing.",
+            "Notification requested for daniellembelembe70@gmail.com and homecrew.ca@gmail.com.",
+          ].join("\n"),
+        });
+      } catch (error) {
+        console.warn("[Grinder] Signup received but owner notification failed", error);
+      }
+      return { success: true as const, ownerNotified };
+    }),
   }),
 });
 

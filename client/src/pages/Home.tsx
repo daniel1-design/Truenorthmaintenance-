@@ -1,6 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
   CheckCircle2,
@@ -127,6 +128,32 @@ function QuoteForm() {
   );
 }
 
+function GrinderSignupForm() {
+  const [submitted, setSubmitted] = useState(false);
+  const signup = trpc.grinder.submitSignup.useMutation({
+    onSuccess: () => setSubmitted(true),
+  });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    signup.mutate({
+      name: String(form.get("name") || ""),
+      address: String(form.get("address") || ""),
+      postalCode: String(form.get("postalCode") || ""),
+      email: String(form.get("email") || ""),
+      phone: String(form.get("phone") || ""),
+      preferredContact: String(form.get("preferredContact") || "phone") as "phone" | "email" | "text",
+      snowAreas: form.getAll("snowAreas") as Array<"walkway" | "steps" | "driveway" | "sidewalk">,
+      notes: String(form.get("notes") || "") || undefined,
+    });
+  }
+
+  if (submitted) return <div className="flex min-h-[420px] flex-col items-center justify-center rounded-sm border border-[#c5dcd4] bg-[#eef7f3] p-8 text-center"><CheckCircle2 className="h-12 w-12 text-[#1f7a62]" /><p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#1f7a62]">House sign-up received</p><h3 className="mt-2 text-3xl text-primary">Thanks — we’ll be in touch.</h3><p className="mt-3 max-w-md text-sm leading-relaxed text-foreground/65">Your house has been submitted for The Grinder. True North will contact you to confirm the details and next steps.</p><Button type="button" variant="outline" className="mt-6 border-primary bg-transparent text-primary" onClick={() => setSubmitted(false)}>Submit another house</Button></div>;
+
+  return <div className="rounded-sm border border-white/15 bg-[#f2f3ef] p-6 text-foreground shadow-2xl md:p-8"><div className="mb-6"><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">The Grinder house sign-up</p><h3 className="mt-2 text-2xl text-primary">Put a high schooler on the job.</h3><p className="mt-2 text-sm leading-relaxed text-foreground/65">Tell us where the house is and what needs shovelling. We’ll follow up to confirm availability.</p></div><form onSubmit={handleSubmit} className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-primary">Your name<input required name="name" type="text" placeholder="Full name" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label><label className="text-sm font-medium text-primary">Phone number<input required name="phone" type="tel" placeholder="587-555-0123" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-primary">Email address<input required name="email" type="email" placeholder="you@example.com" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label><label className="text-sm font-medium text-primary">Postal code<input required name="postalCode" type="text" placeholder="T2N 1N4" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label></div><label className="block text-sm font-medium text-primary">House address<input required name="address" type="text" placeholder="Street address, Calgary" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label><fieldset><legend className="text-sm font-medium text-primary">What needs shovelling?</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">{[["walkway","Front walkway"],["steps","Steps / entrance"],["driveway","Driveway"],["sidewalk","Sidewalk" ]].map(([value,label]) => <label key={value} className="flex items-center gap-2 text-sm text-foreground/75"><input required={value === "walkway"} type="checkbox" name="snowAreas" value={value} className="h-4 w-4 accent-[#1e3a5f]" />{label}</label>)}</div></fieldset><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-primary">Preferred contact<select name="preferredContact" defaultValue="phone" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary"><option value="phone">Phone call</option><option value="text">Text message</option><option value="email">Email</option></select></label><label className="text-sm font-medium text-primary">Extra details<input name="notes" type="text" placeholder="Gate, corner lot, etc." className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /></label></div><Button type="submit" disabled={signup.isPending} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">{signup.isPending ? "Sending sign-up…" : "Sign Up My House"}<ArrowRight className="ml-2 h-4 w-4" /></Button>{signup.error && <p className="text-center text-xs text-red-700">{signup.error.message || "We could not send the sign-up. Please try again."}</p>}<p className="text-center text-[11px] text-foreground/55">Your details are only used to follow up about The Grinder house sign-up.</p></form></div>;
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -148,6 +175,7 @@ export default function Home() {
             <a href="#services" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Services</a>
             <a href="#why-us" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Why True North</a>
             <a href="#testimonials" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Reviews</a>
+            <a href="#grinder-signup" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">The Grinder</a>
             <a href="#contact" className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary">Contact</a>
             <a href="/worker-access" className="text-sm font-medium text-foreground/55 transition-colors hover:text-primary">Worker access</a>
           </nav>
@@ -173,6 +201,7 @@ export default function Home() {
               <a href="#services" onClick={closeMenu}>Services</a>
               <a href="#why-us" onClick={closeMenu}>Why True North</a>
               <a href="#testimonials" onClick={closeMenu}>Reviews</a>
+              <a href="#grinder-signup" onClick={closeMenu}>The Grinder</a>
               <a href="#contact" onClick={closeMenu}>Contact</a>
               <a href="/worker-access" onClick={closeMenu}>Worker access</a>
               <Button asChild className="mt-2 w-full bg-primary text-primary-foreground"><a href="#contact" onClick={closeMenu}>Request a Quote</a></Button>
@@ -251,6 +280,18 @@ export default function Home() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        <section id="grinder-signup" className="scroll-mt-20 bg-[#e8ecea] py-20 md:py-28">
+          <div className="container grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+            <div className="lg:sticky lg:top-28">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">The Grinder</p>
+              <h2 className="text-4xl leading-tight text-primary md:text-5xl">Put a high schooler on the job.</h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-foreground/65">The Grinder connects Calgary homeowners with hardworking high school students who want to earn extra money by shovelling snow this winter.</p>
+              <img src="/manus-storage/true-north-grinder-neighborhood-poster_6ba9606a.png" alt="The Grinder high school student snow-shovelling program poster" className="mt-8 w-full max-w-sm border border-[#ccd5d3] bg-white shadow-sm" />
+            </div>
+            <GrinderSignupForm />
           </div>
         </section>
 
