@@ -109,7 +109,7 @@ function QuoteForm() {
       `Services needed: ${selectedServices}`,
       `Notes: ${form.get("notes") || ""}`,
     ].join("\n");
-    window.location.href = `mailto:daniellembelembe70@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:info.truenorth.ca@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
   }
 
@@ -343,7 +343,7 @@ export default function Home() {
 
         <section id="contact" className="bg-[#17384f] py-20 text-white md:py-24">
           <div className="container grid gap-12 md:grid-cols-[.78fr_1.22fr] md:items-start">
-            <div className="pt-4"><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#d9b36c]">Calgary-based. Ready when you are.</p><h2 className="max-w-xl text-4xl leading-tight text-white md:text-5xl">Home maintenance, made simple.</h2><p className="mt-5 max-w-md text-lg text-white/70">Tell us a little about your property and we’ll follow up with a straightforward, no-obligation quote.</p><div className="mt-8 space-y-3 text-sm text-white/70"><a href="tel:5879668739" className="flex items-center gap-3 hover:text-white"><Phone className="h-4 w-4 text-[#d9b36c]" /> 587-966-8739</a><a href="mailto:daniellembelembe70@gmail.com" className="flex items-center gap-3 hover:text-white"><Mail className="h-4 w-4 text-[#d9b36c]" /> daniellembelembe70@gmail.com</a></div></div>
+            <div className="pt-4"><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#d9b36c]">Calgary-based. Ready when you are.</p><h2 className="max-w-xl text-4xl leading-tight text-white md:text-5xl">Home maintenance, made simple.</h2><p className="mt-5 max-w-md text-lg text-white/70">Tell us a little about your property and we’ll follow up with a straightforward, no-obligation quote.</p><div className="mt-8 space-y-3 text-sm text-white/70"><a href="tel:5879668739" className="flex items-center gap-3 hover:text-white"><Phone className="h-4 w-4 text-[#d9b36c]" /> 587-966-8739</a><a href="mailto:info.truenorth.ca@gmail.com" className="flex items-center gap-3 hover:text-white"><Mail className="h-4 w-4 text-[#d9b36c]" /> info.truenorth.ca@gmail.com</a></div></div>
             <QuoteForm />
           </div>
         </section>
@@ -353,7 +353,7 @@ export default function Home() {
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9 brightness-0 invert" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
               <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Gutter repairs</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
-          <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:daniellembelembe70@gmail.com" className="hover:text-white">daniellembelembe70@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
+          <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:info.truenorth.ca@gmail.com" className="hover:text-white">info.truenorth.ca@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
         <div className="container mt-10 border-t border-white/15 pt-6 text-xs text-white/45">© 2026 True North Exterior Care. Local. Reliable. Student-owned.</div>
       </footer>

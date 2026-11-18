@@ -35,13 +35,13 @@ export function WorkerAccessCard({ compact = false }: { compact?: boolean }) {
           <h1 className="mt-2 font-display text-3xl font-bold text-[#17384f]">Private field desk</h1>
           {!user ? (
             <>
-              <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#71808b]">Create an account or sign in to request access. Daniel will review new worker requests before anyone can see the Calgary map or customer records.</p>
+              <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#71808b]">Create an account or sign in to request access. Daniel will review new worker requests before anyone can see the private door tracker or customer records.</p>
               <Button onClick={() => startLogin()} className="mt-7 bg-[#17384f] text-white hover:bg-[#214f6c]">Sign up or sign in <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </>
           ) : isApproved ? (
             <>
               <div className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-[#eef7f3] px-3 py-1.5 text-sm font-semibold text-[#1f7a62]"><CheckCircle2 className="h-4 w-4" /> Access approved</div>
-              <p className="mt-4 text-sm text-[#71808b]">You can now use the private map, door tracker, and acquired-jobs desk.</p>
+              <p className="mt-4 text-sm text-[#71808b]">You can now use the private door tracker and acquired-jobs desk.</p>
               <Button onClick={() => setLocation("/team")} className="mt-7 bg-[#17384f] text-white hover:bg-[#214f6c]">Open worker portal <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </>
           ) : isPending ? (
@@ -52,7 +52,7 @@ export function WorkerAccessCard({ compact = false }: { compact?: boolean }) {
           ) : isDenied ? (
             <>
               <p className="mt-6 text-sm leading-relaxed text-[#71808b]">This account was not approved for the worker portal. Contact Daniel if you think this was a mistake.</p>
-              <a href="mailto:daniellembelembe70@gmail.com" className="mt-6 inline-flex text-sm font-semibold text-[#17384f] underline underline-offset-4">Email Daniel</a>
+              <a href="mailto:info.truenorth.ca@gmail.com" className="mt-6 inline-flex text-sm font-semibold text-[#17384f] underline underline-offset-4">Email True North</a>
             </>
           ) : (
             <>

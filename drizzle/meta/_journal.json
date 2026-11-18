@@ -15,6 +15,13 @@
       "when": 1793746544539,
       "tag": "0001_harsh_zeigeist",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1794649574975,
+      "tag": "0002_quiet_drax",
+      "breakpoints": true
     }
   ]
 }

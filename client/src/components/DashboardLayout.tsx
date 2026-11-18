@@ -21,14 +21,14 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { BriefcaseBusiness, LayoutDashboard, LogOut, MapPinned, PanelLeft } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, LogOut, PanelLeft } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: MapPinned, label: "Calgary map", path: "/team" },
+  { icon: ClipboardList, label: "Door tracker", path: "/team" },
   { icon: BriefcaseBusiness, label: "Acquired jobs", path: "/team/jobs" },
 ];
 

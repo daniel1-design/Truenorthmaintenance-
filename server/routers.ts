@@ -31,12 +31,12 @@ const approvedWorkerProcedure = protectedProcedure.use(async ({ ctx, next }) => 
   return next();
 });
 
-const visitInput = z.object({
+export const visitInput = z.object({
   address: z.string().min(3).max(320),
   city: z.string().max(120).default("Calgary"),
   postalCode: z.string().max(16).optional(),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
+  latitude: z.number().min(-90).max(90).optional().nullable(),
+  longitude: z.number().min(-180).max(180).optional().nullable(),
   outcome: z.enum(["no_answer", "not_interested", "sold"]),
   customerName: z.string().max(160).optional(),
   phone: z.string().max(32).optional(),
