@@ -131,7 +131,7 @@ export const appRouter = router({
             `Notes: ${input.notes || "None"}`,
             "",
             "Owner follow-up: contact the homeowner to confirm availability and pricing.",
-            "Notification requested for info.truenorthmaintenance.ca@gmail.com and homecrew.ca@gmail.com.",
+            "Notification requested for info.truenorthmaintenance.ca@gmail.com.",
           ].join("\n"),
         });
       } catch (error) {
