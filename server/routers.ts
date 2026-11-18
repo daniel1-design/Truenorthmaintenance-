@@ -81,7 +81,7 @@ export const appRouter = router({
       try {
         ownerNotified = await notifyOwner({
           title: "New True North worker access request",
-          content: `A new worker is requesting access to the True North field desk.\n\nName: ${ctx.user.name || "Not provided"}\nEmail: ${ctx.user.email || "Not provided"}\n\nApprove or deny this request from the worker approvals area. Owner contact: daniellembelembe70@gmail.com`,
+          content: `A new worker is requesting access to the True North field desk.\n\nName: ${ctx.user.name || "Not provided"}\nEmail: ${ctx.user.email || "Not provided"}\n\nApprove or deny this request from the worker approvals area. Owner contact: info.truenorthmaintenance.ca@gmail.com`,
         });
       } catch (error) {
         console.warn("[WorkerAccess] Request saved but owner notification failed", error);
@@ -131,7 +131,7 @@ export const appRouter = router({
             `Notes: ${input.notes || "None"}`,
             "",
             "Owner follow-up: contact the homeowner to confirm availability and pricing.",
-            "Notification requested for daniellembelembe70@gmail.com and homecrew.ca@gmail.com.",
+            "Notification requested for info.truenorthmaintenance.ca@gmail.com and homecrew.ca@gmail.com.",
           ].join("\n"),
         });
       } catch (error) {
