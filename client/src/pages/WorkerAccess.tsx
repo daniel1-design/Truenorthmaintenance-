@@ -52,7 +52,7 @@ export function WorkerAccessCard({ compact = false }: { compact?: boolean }) {
           ) : isDenied ? (
             <>
               <p className="mt-6 text-sm leading-relaxed text-[#71808b]">This account was not approved for the worker portal. Contact Daniel if you think this was a mistake.</p>
-              <a href="mailto:info.truenorth.ca@gmail.com" className="mt-6 inline-flex text-sm font-semibold text-[#17384f] underline underline-offset-4">Email True North</a>
+              <a href="mailto:info.truenorthmaintenance.ca@gmail.com" className="mt-6 inline-flex text-sm font-semibold text-[#17384f] underline underline-offset-4">Email True North</a>
             </>
           ) : (
             <>
