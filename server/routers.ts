@@ -1,5 +1,6 @@
 import { COOKIE_NAME } from "@shared/const";
 import { TRPCError } from "@trpc/server";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -10,9 +11,15 @@ import {
   ensureWorkerAccess,
   getWorkerAccess,
   insertDoorVisit,
+  insertGrinderHouse,
+  insertGrinderJob,
+  getGrinderJobByToken,
+  listGrinderHouses,
+  listGrinderJobs,
   listDoorVisits,
   listPendingWorkerAccess,
   updateDoorVisit,
+  updateGrinderJob,
 } from "./db";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -55,6 +62,19 @@ const grinderSignupInput = z.object({
   snowAreas: z.array(z.enum(["walkway", "steps", "driveway", "sidewalk"])).min(1).max(4),
   notes: z.string().max(2000).optional(),
 });
+
+export const grinderHouseInput = z.object({
+  name: z.string().min(2).max(160),
+  address: z.string().min(5).max(320),
+  postalCode: z.string().min(3).max(16),
+  email: z.string().email().max(320),
+  phone: z.string().min(7).max(32),
+  preferredContact: z.enum(["phone", "email", "text"]),
+  snowAreas: z.array(z.enum(["walkway", "steps", "driveway", "sidewalk"])).min(1).max(4),
+  notes: z.string().max(2000).optional(),
+});
+
+const grinderJobStatus = z.enum(["offered", "accepted", "declined", "assigned", "shoveled", "cancelled"]);
 
 export const appRouter = router({
   system: systemRouter,
@@ -114,6 +134,27 @@ export const appRouter = router({
       }),
   }),
   grinder: router({
+    listHouses: approvedWorkerProcedure.query(() => listGrinderHouses()),
+    listJobs: approvedWorkerProcedure.query(() => listGrinderJobs()),
+    createHouse: adminProcedure.input(grinderHouseInput).mutation(({ input }) => insertGrinderHouse({ ...input, snowAreas: input.snowAreas.join(", "), notes: input.notes || null })),
+    createSnowDayJobs: adminProcedure.input(z.object({ houseIds: z.array(z.number().int().positive()).min(1), snowDate: z.number().int().positive() })).mutation(async ({ input, ctx }) => {
+      return Promise.all(input.houseIds.map((houseId) => insertGrinderJob({ houseId, snowDate: new Date(input.snowDate), responseToken: randomUUID(), createdBy: ctx.user.id, status: "offered" })));
+    }),
+    updateJob: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), status: grinderJobStatus, assignedTo: z.number().int().positive().nullable().optional(), workerNotes: z.string().max(4000).optional() })).mutation(({ input }) => {
+      const { id, status, assignedTo, workerNotes } = input;
+      return updateGrinderJob(id, {
+        status,
+        assignedTo,
+        workerNotes,
+        customerResponseAt: status === "accepted" || status === "declined" ? new Date() : undefined,
+        completedAt: status === "shoveled" ? new Date() : status === "assigned" ? null : undefined,
+      });
+    }),
+    respondToJob: publicProcedure.input(z.object({ token: z.string().min(10).max(96), response: z.enum(["accepted", "declined"]) })).mutation(async ({ input }) => {
+      const existing = await getGrinderJobByToken(input.token);
+      if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "This snow-day request is no longer available." });
+      return updateGrinderJob(existing.job.id, { status: input.response, customerResponseAt: new Date() });
+    }),
     submitSignup: publicProcedure.input(grinderSignupInput).mutation(async ({ input }) => {
       let ownerNotified = false;
       try {

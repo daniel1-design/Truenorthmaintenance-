@@ -50,3 +50,39 @@ export const workerAccess = mysqlTable("worker_access", {
 
 export type WorkerAccess = typeof workerAccess.$inferSelect;
 export type InsertWorkerAccess = typeof workerAccess.$inferInsert;
+
+export const grinderHouses = mysqlTable("grinder_houses", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  address: varchar("address", { length: 320 }).notNull(),
+  postalCode: varchar("postalCode", { length: 16 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  preferredContact: mysqlEnum("preferredContact", ["phone", "email", "text"]).notNull(),
+  snowAreas: text("snowAreas").notNull(),
+  notes: text("notes"),
+  active: int("active").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type GrinderHouse = typeof grinderHouses.$inferSelect;
+export type InsertGrinderHouse = typeof grinderHouses.$inferInsert;
+
+export const grinderJobs = mysqlTable("grinder_jobs", {
+  id: int("id").autoincrement().primaryKey(),
+  houseId: int("houseId").notNull(),
+  snowDate: timestamp("snowDate").notNull(),
+  status: mysqlEnum("status", ["offered", "accepted", "declined", "assigned", "shoveled", "cancelled"]).default("offered").notNull(),
+  responseToken: varchar("responseToken", { length: 96 }).notNull().unique(),
+  assignedTo: int("assignedTo"),
+  workerNotes: text("workerNotes"),
+  customerResponseAt: timestamp("customerResponseAt"),
+  completedAt: timestamp("completedAt"),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type GrinderJob = typeof grinderJobs.$inferSelect;
+export type InsertGrinderJob = typeof grinderJobs.$inferInsert;

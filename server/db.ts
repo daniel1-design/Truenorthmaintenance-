@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertDoorVisit, InsertUser, doorVisits, users, workerAccess } from "../drizzle/schema";
+import { GrinderJob, InsertDoorVisit, InsertGrinderHouse, InsertGrinderJob, InsertUser, doorVisits, grinderHouses, grinderJobs, users, workerAccess } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -139,5 +139,50 @@ export async function decideWorkerAccess(id: number, status: "approved" | "denie
   if (!db) throw new Error("Database is not available");
   await db.update(workerAccess).set({ status, reviewedAt: new Date(), reviewedBy }).where(eq(workerAccess.id, id));
   const rows = await db.select().from(workerAccess).where(eq(workerAccess.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function listGrinderHouses() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(grinderHouses).orderBy(desc(grinderHouses.createdAt));
+}
+
+export async function insertGrinderHouse(input: InsertGrinderHouse) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.insert(grinderHouses).values(input);
+  const id = Number(result[0].insertId);
+  const rows = await db.select().from(grinderHouses).where(eq(grinderHouses.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function listGrinderJobs() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).orderBy(desc(grinderJobs.snowDate));
+}
+
+export async function insertGrinderJob(input: InsertGrinderJob) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.insert(grinderJobs).values(input);
+  const id = Number(result[0].insertId);
+  const rows = await db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).where(eq(grinderJobs.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function updateGrinderJob(id: number, input: Partial<InsertGrinderJob>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(grinderJobs).set(input).where(eq(grinderJobs.id, id));
+  const rows = await db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).where(eq(grinderJobs.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function getGrinderJobByToken(responseToken: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).where(eq(grinderJobs.responseToken, responseToken)).limit(1);
   return rows[0];
 }

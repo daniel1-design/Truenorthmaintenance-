@@ -5,6 +5,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import GrinderOperations from "./pages/GrinderOperations";
+import GrinderResponse from "./pages/GrinderResponse";
 import WorkerAccess from "./pages/WorkerAccess";
 import WorkerPortal from "./pages/WorkerPortal";
 
@@ -16,6 +18,8 @@ function Router() {
       <Route path={"/worker-access"} component={WorkerAccess} />
       <Route path={"/team"} component={WorkerPortal} />
       <Route path={"/team/jobs"} component={WorkerPortal} />
+      <Route path={"/team/grinder"} component={GrinderOperations} />
+      <Route path={"/grinder/respond/:token"} component={GrinderResponse} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

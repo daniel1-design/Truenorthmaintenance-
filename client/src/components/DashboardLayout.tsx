@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { BriefcaseBusiness, ClipboardList, LogOut, PanelLeft } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, CloudSnow, LogOut, PanelLeft } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -30,6 +30,7 @@ import { Button } from "./ui/button";
 const menuItems = [
   { icon: ClipboardList, label: "Door tracker", path: "/team" },
   { icon: BriefcaseBusiness, label: "Acquired jobs", path: "/team/jobs" },
+  { icon: CloudSnow, label: "Grinder snow desk", path: "/team/grinder" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
