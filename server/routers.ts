@@ -140,8 +140,9 @@ export const appRouter = router({
     createSnowDayJobs: adminProcedure.input(z.object({ houseIds: z.array(z.number().int().positive()).min(1), snowDate: z.number().int().positive() })).mutation(async ({ input, ctx }) => {
       return Promise.all(input.houseIds.map((houseId) => insertGrinderJob({ houseId, snowDate: new Date(input.snowDate), responseToken: randomUUID(), createdBy: ctx.user.id, status: "offered" })));
     }),
-    updateJob: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), status: grinderJobStatus, assignedTo: z.number().int().positive().nullable().optional(), workerNotes: z.string().max(4000).optional() })).mutation(({ input }) => {
-      const { id, status, assignedTo, workerNotes } = input;
+    updateJob: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), status: grinderJobStatus, assignedTo: z.number().int().positive().nullable().optional(), workerNotes: z.string().max(4000).optional() })).mutation(({ input, ctx }) => {
+      const { id, status, workerNotes } = input;
+      const assignedTo = status === "assigned" ? ctx.user.id : input.assignedTo;
       return updateGrinderJob(id, {
         status,
         assignedTo,
