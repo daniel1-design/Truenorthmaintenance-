@@ -3,18 +3,19 @@ type OfferInput = { name: string; snowDate: string; responseUrl: string };
 type CompletionInput = { name: string; address: string; beforePhotoUrl?: string | null; afterPhotoUrl?: string | null };
 
 const signature = ["", "True North Home Maintenance Services", "info.truenorthmaintenance.ca@gmail.com", "Calgary, Alberta"].join("\n");
+const paymentNote = "Payment method: e-transfer only. Please send payment to daniellembelembe70@gmail.com.";
 
 export function welcomeEmail(input: WelcomeInput) {
   return {
     subject: "Welcome to The Grinder",
-    body: [`Hi ${input.name},`, "", "Thanks for signing your home up for The Grinder, True North’s high-school snow-shovelling program.", "", "We saved your house details and will contact you when a snow day is being organized.", "", "House address:", `${input.address}, ${input.postalCode}`, "", "If your contact details or snow-clearing areas change, reply to this email and let us know.", signature].join("\n"),
+    body: [`Hi ${input.name},`, "", "Thanks for signing your home up for The Grinder, True North’s high-school snow-shovelling program.", "", "We saved your house details and will contact you when a snow day is being organized.", "", "House address:", `${input.address}, ${input.postalCode}`, "", paymentNote, "", "If your contact details or snow-clearing areas change, reply to this email and let us know.", signature].join("\n"),
   };
 }
 
 export function snowDayOfferEmail(input: OfferInput) {
   return {
     subject: "Do you need snow clearing today?",
-    body: [`Hi ${input.name},`, "", `Snow is expected in Calgary on ${input.snowDate}, and The Grinder team is organizing snow clearing.`, "", "Please open the link below and choose one option:", "", `Respond to this snow-day offer: ${input.responseUrl}`, "", "You can accept the service, ask us to contact you later, let us know you’ll shovel yourself, or request a follow-up from True North.", signature].join("\n"),
+    body: [`Hi ${input.name},`, "", `Snow is expected in Calgary on ${input.snowDate}, and The Grinder team is organizing snow clearing.`, "", "Please open the link below and choose one option:", "", `Respond to this snow-day offer: ${input.responseUrl}`, "", "You can accept the service, ask us to contact you later, let us know you’ll shovel yourself, or request a follow-up from True North.", "", paymentNote, signature].join("\n"),
   };
 }
 
