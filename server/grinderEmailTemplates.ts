@@ -2,41 +2,112 @@ type WelcomeInput = { name: string; address: string; postalCode: string };
 type OfferInput = { name: string; snowDate: string; responseUrl: string };
 type CompletionInput = { name: string; address: string; beforePhotoUrl?: string | null; afterPhotoUrl?: string | null };
 
-const signature = ["", "True North Home Maintenance Services", "info.truenorthmaintenance.ca@gmail.com", "Calgary, Alberta"].join("\n");
-const paymentNote = "Payment method: e-transfer only. Please send payment to daniellembelembe70@gmail.com.";
+const signature = [
+  "",
+  "True North Home Maintenance Services",
+  "Calgary, Alberta",
+  "Phone: 587-966-8739",
+  "Email: info.truenorthmaintenance.ca@gmail.com",
+  "Website: truenorthmaintenance.ca",
+].join("\n");
+
+const paymentNote = [
+  "Payment information",
+  "We accept e-transfer only for Grinder services.",
+  "Send payment to: daniellembelembe70@gmail.com",
+  "This is the designated e-transfer address for True North’s Grinder program.",
+].join("\n");
 
 export function welcomeEmail(input: WelcomeInput) {
   return {
-    subject: "Welcome to The Grinder",
-    body: [`Hi ${input.name},`, "", "Thanks for signing your home up for The Grinder, True North’s high-school snow-shovelling program.", "", "We saved your house details and will contact you when a snow day is being organized.", "", "House address:", `${input.address}, ${input.postalCode}`, "", paymentNote, "", "If your contact details or snow-clearing areas change, reply to this email and let us know.", signature].join("\n"),
+    subject: "True North | Grinder registration confirmed",
+    body: [
+      `Hello ${input.name},`,
+      "",
+      "This is a confirmation from True North Home Maintenance Services that your home has been registered for The Grinder, our high-school snow-shovelling program in Calgary.",
+      "",
+      "We will contact you by email when a snow-day service offer is available. You will be able to review the offer and choose whether you need service that day.",
+      "",
+      "Registered service address:",
+      `${input.address}, ${input.postalCode}`,
+      "",
+      "Payment information",
+      "Payment is only requested if you accept a service offer. We accept e-transfer only for Grinder services.",
+      "Send payment to: daniellembelembe70@gmail.com",
+      "This is the designated e-transfer address for True North’s Grinder program.",
+      "",
+      "You are receiving this message because this address was provided through True North’s Grinder registration form. If you did not request registration, please reply to this email or call us so we can correct our records.",
+      signature,
+    ].join("\n"),
   };
 }
 
 export function snowDayOfferEmail(input: OfferInput) {
   return {
-    subject: "Do you need snow clearing today?",
-    body: [`Hi ${input.name},`, "", `Snow is expected in Calgary on ${input.snowDate}, and The Grinder team is organizing snow clearing.`, "", "Please open the link below and choose one option:", "", `Respond to this snow-day offer: ${input.responseUrl}`, "", "You can accept the service, ask us to contact you later, let us know you’ll shovel yourself, or request a follow-up from True North.", "", paymentNote, signature].join("\n"),
+    subject: `True North | Snow-day service option for ${input.snowDate}`,
+    body: [
+      `Hello ${input.name},`,
+      "",
+      `This is a service update from True North Home Maintenance Services. Snow is expected in Calgary on ${input.snowDate}, and The Grinder team has availability for snow clearing.`,
+      "",
+      "Please review the options using the secure response page below:",
+      input.responseUrl,
+      "",
+      "You can accept service, ask us to contact you later, let us know you will shovel yourself, or request a follow-up from True North.",
+      "",
+      "Payment information",
+      "If you accept service, payment is by e-transfer only.",
+      "Send payment to: daniellembelembe70@gmail.com",
+      "This is the designated e-transfer address for True North’s Grinder program.",
+      "",
+      "True North will never ask for a password or credit-card information by email.",
+      signature,
+    ].join("\n"),
   };
 }
 
 export function declineFollowUpEmail(address: string) {
   return {
-    subject: `Grinder follow-up requested: ${address}`,
-    body: [`A homeowner at ${address} declined today's snow-day offer but asked True North to contact them.`, "", "Please follow up with the homeowner directly.", signature].join("\n"),
+    subject: `True North | Homeowner follow-up requested`,
+    body: [
+      "A homeowner requested a follow-up after declining today’s Grinder snow-day offer.",
+      "",
+      `Service address: ${address}`,
+      "",
+      "Please contact the homeowner using the details saved in the Grinder portal.",
+      signature,
+    ].join("\n"),
   };
 }
 
 export function homeownerCompletionEmail(input: CompletionInput) {
   return {
-    subject: "Your snow clearing is complete",
-    body: [`Hi ${input.name},`, "", `Your house at ${input.address} has been shoveled by The Grinder team.`, "", "Thank you for choosing True North Home Maintenance Services.", signature].join("\n"),
+    subject: "True North | Your snow clearing is complete",
+    body: [
+      `Hello ${input.name},`,
+      "",
+      `This is a confirmation from True North Home Maintenance Services that the snow clearing at ${input.address} has been completed by The Grinder team.`,
+      "",
+      "Thank you for choosing True North Home Maintenance Services.",
+      signature,
+    ].join("\n"),
   };
 }
 
 export function ownerCompletionEmail(input: CompletionInput) {
-  const photos = [input.beforePhotoUrl ? `Before photo: ${input.beforePhotoUrl}` : "", input.afterPhotoUrl ? `After photo: ${input.afterPhotoUrl}` : ""].filter(Boolean);
+  const photos = [
+    input.beforePhotoUrl ? `Before photo: ${input.beforePhotoUrl}` : "",
+    input.afterPhotoUrl ? `After photo: ${input.afterPhotoUrl}` : "",
+  ].filter(Boolean);
   return {
-    subject: `Grinder job complete: ${input.address}`,
-    body: [`The Grinder job at ${input.address} has been completed by a worker.`, "", ...photos, "", "The completion record has been saved in the Grinder portal."].join("\n"),
+    subject: `True North | Grinder job completed at ${input.address}`,
+    body: [
+      "A Grinder snow-clearing job has been marked complete.",
+      "",
+      `Service address: ${input.address}`,
+      ...photos,
+      "",
+      "The completion record has been saved in the private Grinder portal.",
+    ].join("\n"),
   };
 }
