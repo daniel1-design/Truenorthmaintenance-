@@ -14,6 +14,7 @@ import {
   insertGrinderHouse,
   insertGrinderJob,
   getGrinderJobByToken,
+  getGrinderJobById,
   listGrinderHouses,
   listGrinderJobs,
   listDoorVisits,
@@ -21,6 +22,7 @@ import {
   updateDoorVisit,
   updateGrinderJob,
 } from "./db";
+import { storagePut } from "./storage";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") {
@@ -149,7 +151,17 @@ export const appRouter = router({
         workerNotes,
         customerResponseAt: status === "accepted" || status === "declined" ? new Date() : undefined,
         completedAt: status === "shoveled" ? new Date() : status === "assigned" ? null : undefined,
+        completedBy: status === "shoveled" ? ctx.user.id : undefined,
       });
+    }),
+    uploadJobPhoto: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), kind: z.enum(["before", "after"]), dataUrl: z.string().min(100).max(12_000_000), contentType: z.enum(["image/jpeg", "image/png", "image/webp"]) })).mutation(async ({ input, ctx }) => {
+      const existing = await getGrinderJobById(input.id);
+      if (!existing || (existing.job.assignedTo !== ctx.user.id && ctx.user.role !== "admin")) throw new TRPCError({ code: "FORBIDDEN", message: "This job is not assigned to you." });
+      const match = input.dataUrl.match(/^data:[^;]+;base64,(.+)$/);
+      if (!match) throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid photo data." });
+      const uploaded = await storagePut(`grinder/jobs/${input.id}/${input.kind}.jpg`, Buffer.from(match[1], "base64"), input.contentType);
+      const field = input.kind === "before" ? "beforePhotoUrl" : "afterPhotoUrl";
+      return updateGrinderJob(input.id, { [field]: uploaded.url });
     }),
     respondToJob: publicProcedure.input(z.object({ token: z.string().min(10).max(96), response: z.enum(["accepted", "declined"]) })).mutation(async ({ input }) => {
       const existing = await getGrinderJobByToken(input.token);
@@ -157,6 +169,7 @@ export const appRouter = router({
       return updateGrinderJob(existing.job.id, { status: input.response, customerResponseAt: new Date() });
     }),
     submitSignup: publicProcedure.input(grinderSignupInput).mutation(async ({ input }) => {
+      const house = await insertGrinderHouse({ ...input, snowAreas: input.snowAreas.join(", "), notes: input.notes || null });
       let ownerNotified = false;
       try {
         ownerNotified = await notifyOwner({
@@ -179,7 +192,7 @@ export const appRouter = router({
       } catch (error) {
         console.warn("[Grinder] Signup received but owner notification failed", error);
       }
-      return { success: true as const, ownerNotified };
+      return { success: true as const, ownerNotified, houseId: house?.id ?? null };
     }),
   }),
 });

@@ -186,3 +186,10 @@ export async function getGrinderJobByToken(responseToken: string) {
   const rows = await db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).where(eq(grinderJobs.responseToken, responseToken)).limit(1);
   return rows[0];
 }
+
+export async function getGrinderJobById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select({ job: grinderJobs, house: grinderHouses }).from(grinderJobs).innerJoin(grinderHouses, eq(grinderJobs.houseId, grinderHouses.id)).where(eq(grinderJobs.id, id)).limit(1);
+  return rows[0];
+}
