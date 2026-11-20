@@ -1,4 +1,4 @@
-type BridgeResponse = { ok?: boolean; error?: string };
+type ResendResponse = { id?: string; message?: string };
 
 type BridgeMessage = {
   to: string;
@@ -6,28 +6,31 @@ type BridgeMessage = {
   body: string;
 };
 
+/** Sends transactional email through Resend using the verified True North domain. */
 export async function sendThroughGrinderBridge(message: BridgeMessage): Promise<boolean> {
-  const url = process.env.GRINDER_EMAIL_BRIDGE_URL;
-  const secret = process.env.GRINDER_EMAIL_BRIDGE_SECRET;
-  if (!url || !secret) return false;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
 
-  const body = JSON.stringify({ secret, ...message });
-  const firstResponse = await fetch(url, {
+  const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    redirect: "manual",
-    headers: { "content-type": "application/json" },
-    body,
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "True North Home Maintenance Services <info@truenorthmaintenance.ca>",
+      to: [message.to],
+      subject: message.subject,
+      text: message.body,
+    }),
   });
 
-  const redirectUrl = firstResponse.headers.get("location");
-  if (!redirectUrl || ![301, 302, 303, 307, 308].includes(firstResponse.status)) {
+  if (!response.ok) {
+    const detail = (await response.json().catch(() => ({}))) as ResendResponse;
+    console.warn("[Grinder] Resend email failed:", response.status, detail.message || "unknown error");
     return false;
   }
 
-  const response = await fetch(redirectUrl, {
-    method: "GET",
-  });
-  if (!response.ok) return false;
-  const payload = (await response.json()) as BridgeResponse;
-  return payload.ok === true;
+  const payload = (await response.json()) as ResendResponse;
+  return Boolean(payload.id);
 }

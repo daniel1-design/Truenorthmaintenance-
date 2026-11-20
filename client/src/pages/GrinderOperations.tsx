@@ -33,7 +33,7 @@ function GrinderOperationsContent() {
   const [historyFilter, setHistoryFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const createHouse = trpc.grinder.createHouse.useMutation({ onSuccess: async () => { await utils.grinder.listHouses.invalidate(); setShowHouseForm(false); toast.success("House added to Grinder list"); }, onError: e => toast.error(e.message) });
-  const createJobs = trpc.grinder.createSnowDayJobs.useMutation({ onSuccess: async (result) => { await utils.grinder.listJobs.invalidate(); setSelectedIds([]); toast.success(`${result.created} jobs created · ${result.emailsQueued} offer emails ready for manual Gmail sending`); }, onError: e => toast.error(e.message) });
+  const createJobs = trpc.grinder.createSnowDayJobs.useMutation({ onSuccess: async (result) => { await utils.grinder.listJobs.invalidate(); setSelectedIds([]); toast.success(`${result.created} jobs created · ${result.offersSent} offer emails sent automatically`); }, onError: e => toast.error(e.message) });
   const updateJob = trpc.grinder.updateJob.useMutation({ onSuccess: () => utils.grinder.listJobs.invalidate(), onError: e => toast.error(e.message) });
   const uploadPhoto = trpc.grinder.uploadJobPhoto.useMutation({ onSuccess: () => utils.grinder.listJobs.invalidate(), onError: e => toast.error(e.message) });
   const activeHouses = useMemo(() => houses.data ?? [], [houses.data]);
