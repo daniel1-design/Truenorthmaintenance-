@@ -24,6 +24,7 @@ import {
 } from "./db";
 import { storagePut } from "./storage";
 import { sendThroughGrinderBridge } from "./emailBridge";
+import { declineFollowUpEmail, homeownerCompletionEmail, ownerCompletionEmail, snowDayOfferEmail, welcomeEmail } from "./grinderEmailTemplates";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") {
@@ -146,11 +147,8 @@ export const appRouter = router({
       const origin = `${ctx.req.protocol}://${ctx.req.get("host")}`;
       for (const row of created) {
         try {
-          const sent = await sendThroughGrinderBridge({
-            to: row.house.email,
-            subject: "Do you need snow clearing today?",
-            body: [`Hi ${row.house.name},`, "", "Snow is in the forecast and The Grinder team is organizing snow clearing.", `Snow date: ${new Date(input.snowDate).toLocaleDateString()}`, "", `Accept: ${origin}/grinder/respond/${row.job.responseToken}`, `Decline: ${origin}/grinder/respond/${row.job.responseToken}`, "", "Please use the link above to tell us whether you need the house cleared today.", "True North Home Maintenance Services"].join("\n"),
-          });
+          const offer = snowDayOfferEmail({ name: row.house.name, snowDate: new Date(input.snowDate).toLocaleDateString(), responseUrl: `${origin}/grinder/respond/${row.job.responseToken}` });
+          const sent = await sendThroughGrinderBridge({ to: row.house.email, ...offer });
           if (sent) offersSent += 1;
         } catch (error) { console.warn("[Grinder] Offer saved but email failed", error); }
       }
@@ -168,10 +166,8 @@ export const appRouter = router({
         completedBy: status === "shoveled" ? ctx.user.id : undefined,
       });
       if (status === "shoveled" && updated) {
-        const photoLines = [updated.job.beforePhotoUrl ? `Before photo: ${updated.job.beforePhotoUrl}` : "", updated.job.afterPhotoUrl ? `After photo: ${updated.job.afterPhotoUrl}` : ""].filter(Boolean).join("\n");
-        const message = `The Grinder job at ${updated.house.address} has been completed by a worker.\n\n${photoLines}`;
-        try { await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", subject: `Grinder job complete: ${updated.house.address}`, body: message }); } catch (error) { console.warn("[Grinder] Owner completion email failed", error); }
-        try { await sendThroughGrinderBridge({ to: updated.house.email, subject: "Your snow clearing is complete", body: `Hi ${updated.house.name},\n\nYour house at ${updated.house.address} has been shoveled by The Grinder team.\n\nTrue North Home Maintenance Services` }); } catch (error) { console.warn("[Grinder] Homeowner completion email failed", error); }
+        try { await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", ...ownerCompletionEmail({ name: updated.house.name, address: updated.house.address, beforePhotoUrl: updated.job.beforePhotoUrl, afterPhotoUrl: updated.job.afterPhotoUrl }) }); } catch (error) { console.warn("[Grinder] Owner completion email failed", error); }
+        try { await sendThroughGrinderBridge({ to: updated.house.email, ...homeownerCompletionEmail({ name: updated.house.name, address: updated.house.address }) }); } catch (error) { console.warn("[Grinder] Homeowner completion email failed", error); }
       }
       return updated;
     }),
@@ -189,7 +185,7 @@ export const appRouter = router({
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "This snow-day request is no longer available." });
       const updated = await updateGrinderJob(existing.job.id, { status: input.response, customerResponseAt: new Date(), customerResponseNote: input.note || null });
       if (input.response === "declined" && input.note === "contact") {
-        try { await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", subject: `Grinder homeowner requested contact: ${existing.house.address}`, body: `The homeowner at ${existing.house.address} declined today but asked True North to contact them.` }); } catch (error) { console.warn("[Grinder] Decline follow-up email failed", error); }
+        try { const followUp = declineFollowUpEmail(existing.house.address); await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", ...followUp }); } catch (error) { console.warn("[Grinder] Decline follow-up email failed", error); }
       }
       return updated;
     }),
@@ -219,24 +215,7 @@ export const appRouter = router({
         console.warn("[Grinder] Signup received but owner notification failed", error);
       }
       try {
-        welcomeSent = await sendThroughGrinderBridge({
-          to: input.email,
-          subject: "Welcome to The Grinder",
-          body: [
-            `Hi ${input.name},`,
-            "",
-            "Thanks for signing your home up for The Grinder, True North’s high-school snow-shovelling program.",
-            "We have saved your house details and will contact you when a snow day is being organized.",
-            "",
-            "House address:",
-            `${input.address}, ${input.postalCode}`,
-            "",
-            "If your contact details or snow-clearing areas change, reply to this email and let us know.",
-            "",
-            "True North Home Maintenance Services",
-            "info.truenorthmaintenance.ca@gmail.com",
-          ].join("\n"),
-        });
+        welcomeSent = await sendThroughGrinderBridge({ to: input.email, ...welcomeEmail({ name: input.name, address: input.address, postalCode: input.postalCode }) });
       } catch (error) {
         console.warn("[Grinder] Signup saved but welcome email failed", error);
       }
