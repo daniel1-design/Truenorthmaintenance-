@@ -81,6 +81,7 @@ export const grinderJobs = mysqlTable("grinder_jobs", {
   afterPhotoUrl: varchar("afterPhotoUrl", { length: 500 }),
   completedBy: int("completedBy"),
   customerResponseAt: timestamp("customerResponseAt"),
+  customerResponseNote: varchar("customerResponseNote", { length: 120 }),
   completedAt: timestamp("completedAt"),
   createdBy: int("createdBy").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

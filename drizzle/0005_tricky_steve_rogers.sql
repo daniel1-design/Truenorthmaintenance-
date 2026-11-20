@@ -1,0 +1,1 @@
+ALTER TABLE `grinder_jobs` ADD `customerResponseNote` varchar(120);

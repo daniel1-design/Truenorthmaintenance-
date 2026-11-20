@@ -23,6 +23,7 @@ import {
   updateGrinderJob,
 } from "./db";
 import { storagePut } from "./storage";
+import { sendThroughGrinderBridge } from "./emailBridge";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") {
@@ -140,12 +141,25 @@ export const appRouter = router({
     listJobs: approvedWorkerProcedure.query(() => listGrinderJobs()),
     createHouse: adminProcedure.input(grinderHouseInput).mutation(({ input }) => insertGrinderHouse({ ...input, snowAreas: input.snowAreas.join(", "), notes: input.notes || null })),
     createSnowDayJobs: adminProcedure.input(z.object({ houseIds: z.array(z.number().int().positive()).min(1), snowDate: z.number().int().positive() })).mutation(async ({ input, ctx }) => {
-      return Promise.all(input.houseIds.map((houseId) => insertGrinderJob({ houseId, snowDate: new Date(input.snowDate), responseToken: randomUUID(), createdBy: ctx.user.id, status: "offered" })));
+      const created = await Promise.all(input.houseIds.map((houseId) => insertGrinderJob({ houseId, snowDate: new Date(input.snowDate), responseToken: randomUUID(), createdBy: ctx.user.id, status: "offered" })));
+      let offersSent = 0;
+      const origin = `${ctx.req.protocol}://${ctx.req.get("host")}`;
+      for (const row of created) {
+        try {
+          const sent = await sendThroughGrinderBridge({
+            to: row.house.email,
+            subject: "Do you need snow clearing today?",
+            body: [`Hi ${row.house.name},`, "", "Snow is in the forecast and The Grinder team is organizing snow clearing.", `Snow date: ${new Date(input.snowDate).toLocaleDateString()}`, "", `Accept: ${origin}/grinder/respond/${row.job.responseToken}`, `Decline: ${origin}/grinder/respond/${row.job.responseToken}`, "", "Please use the link above to tell us whether you need the house cleared today.", "True North Home Maintenance Services"].join("\n"),
+          });
+          if (sent) offersSent += 1;
+        } catch (error) { console.warn("[Grinder] Offer saved but email failed", error); }
+      }
+      return { created: created.length, offersSent };
     }),
-    updateJob: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), status: grinderJobStatus, assignedTo: z.number().int().positive().nullable().optional(), workerNotes: z.string().max(4000).optional() })).mutation(({ input, ctx }) => {
+    updateJob: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), status: grinderJobStatus, assignedTo: z.number().int().positive().nullable().optional(), workerNotes: z.string().max(4000).optional() })).mutation(async ({ input, ctx }) => {
       const { id, status, workerNotes } = input;
       const assignedTo = status === "assigned" ? ctx.user.id : input.assignedTo;
-      return updateGrinderJob(id, {
+      const updated = await updateGrinderJob(id, {
         status,
         assignedTo,
         workerNotes,
@@ -153,6 +167,13 @@ export const appRouter = router({
         completedAt: status === "shoveled" ? new Date() : status === "assigned" ? null : undefined,
         completedBy: status === "shoveled" ? ctx.user.id : undefined,
       });
+      if (status === "shoveled" && updated) {
+        const photoLines = [updated.job.beforePhotoUrl ? `Before photo: ${updated.job.beforePhotoUrl}` : "", updated.job.afterPhotoUrl ? `After photo: ${updated.job.afterPhotoUrl}` : ""].filter(Boolean).join("\n");
+        const message = `The Grinder job at ${updated.house.address} has been completed by a worker.\n\n${photoLines}`;
+        try { await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", subject: `Grinder job complete: ${updated.house.address}`, body: message }); } catch (error) { console.warn("[Grinder] Owner completion email failed", error); }
+        try { await sendThroughGrinderBridge({ to: updated.house.email, subject: "Your snow clearing is complete", body: `Hi ${updated.house.name},\n\nYour house at ${updated.house.address} has been shoveled by The Grinder team.\n\nTrue North Home Maintenance Services` }); } catch (error) { console.warn("[Grinder] Homeowner completion email failed", error); }
+      }
+      return updated;
     }),
     uploadJobPhoto: approvedWorkerProcedure.input(z.object({ id: z.number().int().positive(), kind: z.enum(["before", "after"]), dataUrl: z.string().min(100).max(12_000_000), contentType: z.enum(["image/jpeg", "image/png", "image/webp"]) })).mutation(async ({ input, ctx }) => {
       const existing = await getGrinderJobById(input.id);
@@ -163,14 +184,19 @@ export const appRouter = router({
       const field = input.kind === "before" ? "beforePhotoUrl" : "afterPhotoUrl";
       return updateGrinderJob(input.id, { [field]: uploaded.url });
     }),
-    respondToJob: publicProcedure.input(z.object({ token: z.string().min(10).max(96), response: z.enum(["accepted", "declined"]) })).mutation(async ({ input }) => {
+    respondToJob: publicProcedure.input(z.object({ token: z.string().min(10).max(96), response: z.enum(["accepted", "declined"]), note: z.enum(["later", "myself", "contact"]).optional() })).mutation(async ({ input }) => {
       const existing = await getGrinderJobByToken(input.token);
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "This snow-day request is no longer available." });
-      return updateGrinderJob(existing.job.id, { status: input.response, customerResponseAt: new Date() });
+      const updated = await updateGrinderJob(existing.job.id, { status: input.response, customerResponseAt: new Date(), customerResponseNote: input.note || null });
+      if (input.response === "declined" && input.note === "contact") {
+        try { await sendThroughGrinderBridge({ to: "info.truenorthmaintenance.ca@gmail.com", subject: `Grinder homeowner requested contact: ${existing.house.address}`, body: `The homeowner at ${existing.house.address} declined today but asked True North to contact them.` }); } catch (error) { console.warn("[Grinder] Decline follow-up email failed", error); }
+      }
+      return updated;
     }),
     submitSignup: publicProcedure.input(grinderSignupInput).mutation(async ({ input }) => {
       const house = await insertGrinderHouse({ ...input, snowAreas: input.snowAreas.join(", "), notes: input.notes || null });
       let ownerNotified = false;
+      let welcomeSent = false;
       try {
         ownerNotified = await notifyOwner({
           title: `New Grinder house sign-up: ${input.name}`,
@@ -192,7 +218,29 @@ export const appRouter = router({
       } catch (error) {
         console.warn("[Grinder] Signup received but owner notification failed", error);
       }
-      return { success: true as const, ownerNotified, houseId: house?.id ?? null };
+      try {
+        welcomeSent = await sendThroughGrinderBridge({
+          to: input.email,
+          subject: "Welcome to The Grinder",
+          body: [
+            `Hi ${input.name},`,
+            "",
+            "Thanks for signing your home up for The Grinder, True North’s high-school snow-shovelling program.",
+            "We have saved your house details and will contact you when a snow day is being organized.",
+            "",
+            "House address:",
+            `${input.address}, ${input.postalCode}`,
+            "",
+            "If your contact details or snow-clearing areas change, reply to this email and let us know.",
+            "",
+            "True North Home Maintenance Services",
+            "info.truenorthmaintenance.ca@gmail.com",
+          ].join("\n"),
+        });
+      } catch (error) {
+        console.warn("[Grinder] Signup saved but welcome email failed", error);
+      }
+      return { success: true as const, ownerNotified, welcomeSent, houseId: house?.id ?? null };
     }),
   }),
 });
