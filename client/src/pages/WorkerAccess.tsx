@@ -41,8 +41,8 @@ export function WorkerAccessCard({ compact = false }: { compact?: boolean }) {
           ) : isApproved ? (
             <>
               <div className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-[#eef7f3] px-3 py-1.5 text-sm font-semibold text-[#1f7a62]"><CheckCircle2 className="h-4 w-4" /> Access approved</div>
-              <p className="mt-4 text-sm text-[#71808b]">You can now use the private door tracker and acquired-jobs desk.</p>
-              <Button onClick={() => setLocation("/team")} className="mt-7 bg-[#17384f] text-white hover:bg-[#214f6c]">Open worker portal <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <p className="mt-4 text-sm text-[#71808b]">You can now see available Grinder houses, take a job, and mark it shoveled when you finish.</p>
+              <Button onClick={() => setLocation("/team/grinder")} className="mt-7 bg-[#17384f] text-white hover:bg-[#214f6c]">Open Grinder jobs <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </>
           ) : isPending ? (
             <>

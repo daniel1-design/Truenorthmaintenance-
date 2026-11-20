@@ -28,9 +28,9 @@ import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
+  { icon: CloudSnow, label: "Grinder jobs", path: "/team/grinder" },
   { icon: ClipboardList, label: "Door tracker", path: "/team" },
   { icon: BriefcaseBusiness, label: "Acquired jobs", path: "/team/jobs" },
-  { icon: CloudSnow, label: "Grinder snow desk", path: "/team/grinder" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
