@@ -11,6 +11,8 @@ export type QuoteInputs = {
 export type QuoteEstimate = {
   windowPrice: number;
   screenPrice: number;
+  gutterPrice: number;
+  sidingPrice: number;
   baseServicePrice: number;
   levelSurcharge: number;
   combinedServiceDiscount: number;
@@ -38,13 +40,17 @@ export function calculateQuote({
   const pricedServiceCount = [windowCleaning, screenCleaning, gutterCleaning, sidingCleaning].filter(Boolean).length;
   const windowPrice = windowCleaning ? getWindowPrice(windowCount) : 0;
   const screenPrice = screenCleaning ? Math.max(0, screenCount) * 15 : 0;
-  const baseServicePrice = windowPrice + screenPrice + (gutterCleaning ? 150 : 0) + (sidingCleaning ? 200 : 0);
+  const gutterPrice = gutterCleaning ? 150 : 0;
+  const sidingPrice = sidingCleaning ? 200 : 0;
+  const baseServicePrice = windowPrice + screenPrice + gutterPrice + sidingPrice;
   const levelSurcharge = Math.max(0, levels) * 50 * [windowCleaning, gutterCleaning, sidingCleaning].filter(Boolean).length;
   const combinedServiceDiscount = pricedServiceCount > 1 ? (pricedServiceCount - 1) * 50 : 0;
 
   return {
     windowPrice,
     screenPrice,
+    gutterPrice,
+    sidingPrice,
     baseServicePrice,
     levelSurcharge,
     combinedServiceDiscount,

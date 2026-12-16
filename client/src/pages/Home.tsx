@@ -113,6 +113,7 @@ function QuoteForm() {
     gutterCleaning: hasGutterCleaning,
     sidingCleaning: hasSidingCleaning,
   });
+  const hasPricedService = hasWindowCleaning || hasScreenCleaning || hasGutterCleaning || hasSidingCleaning;
 
   function toggleService(service: string) {
     setSelectedServices((current) => current.includes(service) ? current.filter((item) => item !== service) : [...current, service]);
@@ -133,7 +134,7 @@ function QuoteForm() {
       `Approximate windows: ${windowCount || "Not provided"}`,
       `Screens: ${screenCount || "Not provided"}`,
       `Levels: ${levels || "Not provided"}`,
-      `Self-quote estimate: ${quote.total ? `$${quote.total}` : "Custom quote needed"}`,
+      `Self-quote estimate: ${hasPricedService ? `$${quote.total}` : "Custom quote needed"}`,
       `Notes: ${form.get("notes") || ""}`,
     ].join("\n");
     window.location.href = `mailto:info.truenorthmaintenance.ca@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -157,13 +158,24 @@ function QuoteForm() {
         </div>
         <label className="block text-sm font-medium text-primary">Service address<input required name="address" type="text" placeholder="Street address, Calgary" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
         <fieldset><legend className="text-sm font-medium text-primary">Choose your services</legend><p className="mt-1 text-xs text-foreground/55">Start with a quick estimate. We confirm the final quote after reviewing the home.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{quoteServices.map((service) => <label key={service} className="flex items-center gap-2 text-sm text-foreground/75"><input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="h-4 w-4 accent-[#1e3a5f]" />{service}{service === "Gutter repairs" && <span className="text-xs text-foreground/45">custom quote</span>}</label>)}</div></fieldset>
-        {(hasWindowCleaning || hasScreenCleaning || hasGutterCleaning || hasSidingCleaning) && <div className="grid gap-4 border-y border-[#d5dcda] py-4 sm:grid-cols-2">
+        {(hasPricedService || selectedServices.includes("Gutter repairs")) && <div className="grid gap-4 border-y border-[#d5dcda] py-4 sm:grid-cols-2">
           {hasWindowCleaning && <label className="text-sm font-medium text-primary">Approx. windows<input required name="windowCount" min="1" type="number" value={windowCount || ""} onChange={(event) => setWindowCount(Number(event.target.value) || 0)} placeholder="Example: 18" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">0–10: $100 · 11–20: $150 · 21–30: $200 · 31+: $350</span></label>}
           {hasScreenCleaning && <label className="text-sm font-medium text-primary">Window screens to clean<input required name="screenCount" min="1" type="number" value={screenCount || ""} onChange={(event) => setScreenCount(Number(event.target.value) || 0)} placeholder="Example: 12" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">$15 per screen</span></label>}
           {(hasWindowCleaning || hasGutterCleaning || hasSidingCleaning) && <label className="text-sm font-medium text-primary">Levels above the main level<input name="levels" min="0" type="number" value={levels || ""} onChange={(event) => setLevels(Number(event.target.value) || 0)} placeholder="Example: 1" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">+$50 per level for windows, gutters, or siding</span></label>}
         </div>}
         {selectedServices.length > 1 && <p className="text-xs text-primary">Combined services: -$50 discount for each additional priced service.</p>}
-        <div className="flex items-center justify-between border border-[#d5dcda] bg-white px-4 py-3"><span className="text-sm font-semibold text-primary">Estimated starting price</span><span className="font-display text-2xl font-bold text-primary">{quote.total ? `$${quote.total}` : "—"}</span></div>
+        <div className="border border-[#d5dcda] bg-white px-4 py-4">
+          <div className="flex items-center justify-between"><span className="text-sm font-semibold text-primary">Your estimated price</span><span className="font-display text-2xl font-bold text-primary">{hasPricedService ? `$${quote.total}` : selectedServices.includes("Gutter repairs") ? "Custom quote" : "—"}</span></div>
+          {hasPricedService && <div className="mt-3 space-y-1 border-t border-[#edf0ef] pt-3 text-xs text-foreground/65">
+            {hasWindowCleaning && <div className="flex justify-between"><span>Window cleaning</span><span>${quote.windowPrice}</span></div>}
+            {hasScreenCleaning && <div className="flex justify-between"><span>Screen cleaning ({screenCount || 0} × $15)</span><span>${quote.screenPrice}</span></div>}
+            {hasGutterCleaning && <div className="flex justify-between"><span>Gutter cleaning</span><span>${quote.gutterPrice}</span></div>}
+            {hasSidingCleaning && <div className="flex justify-between"><span>Siding cleaning</span><span>${quote.sidingPrice}</span></div>}
+            {quote.levelSurcharge > 0 && <div className="flex justify-between"><span>Level surcharge</span><span>+${quote.levelSurcharge}</span></div>}
+            {quote.combinedServiceDiscount > 0 && <div className="flex justify-between font-semibold text-[#1f7a62]"><span>Combined-service discount</span><span>-${quote.combinedServiceDiscount}</span></div>}
+          </div>}
+          {selectedServices.includes("Gutter repairs") && <p className="mt-3 text-xs text-foreground/55">Gutter repairs are custom quoted after reviewing the repair.</p>}
+        </div>
         <p className="text-xs text-foreground/55">This is an estimate. True North confirms the final quote after reviewing your home.</p>
         <label className="block text-sm font-medium text-primary">Anything else we should know?<textarea name="notes" rows={3} placeholder="Timing, access notes, or other details" className="mt-1.5 w-full resize-none border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
         <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Send My Quote Request <ArrowRight className="ml-2 h-4 w-4" /></Button>
