@@ -2,7 +2,7 @@ services:
   - type: web
     name: true-north-maintenance
     runtime: node
-    buildCommand: npm install --global pnpm@10.4.1 && pnpm install --frozen-lockfile && pnpm run build
+    buildCommand: pnpm install --frozen-lockfile && pnpm run build
     startCommand: node dist/index.js
     healthCheckPath: /healthz
     autoDeploy: true
