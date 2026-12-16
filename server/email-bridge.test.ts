@@ -1,39 +1,51 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { sendThroughGrinderBridge } from "./emailBridge";
 
-const execFileAsync = promisify(execFile);
-
-async function sleep(ms: number) {
-  await new Promise(resolve => setTimeout(resolve, ms));
-}
+afterEach(() => {
+  vi.restoreAllMocks();
+  delete process.env.RESEND_API_KEY;
+});
 
 describe("Grinder email bridge", () => {
-  it("accepts the configured secret without sending when email fields are absent", async () => {
-    const url = process.env.GRINDER_EMAIL_BRIDGE_URL;
-    const secret = process.env.GRINDER_EMAIL_BRIDGE_SECRET;
-    expect(url).toMatch(/script\.google\.com\/macros\/s\/.*\/exec$/);
-    expect(secret).toBeTruthy();
+  it("returns true when Resend accepts the email", async () => {
+    process.env.RESEND_API_KEY = "test-resend-key";
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ id: "email-test-id" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
 
-    let payload: { ok?: boolean; error?: string } | undefined;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const { stdout } = await execFileAsync("curl", [
-        "-sS",
-        "-L",
-        url!,
-        "-H",
-        "Content-Type: application/json",
-        "--data",
-        JSON.stringify({ secret, ping: true }),
-      ]);
-      try {
-        payload = JSON.parse(stdout) as { ok?: boolean; error?: string };
-        break;
-      } catch {
-        await sleep(500);
-      }
-    }
+    await expect(
+      sendThroughGrinderBridge({
+        to: "homeowner@example.com",
+        subject: "Test subject",
+        body: "Test body",
+      }),
+    ).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.resend.com/emails",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
 
-    expect(payload).toEqual({ ok: false, error: "Missing email information" });
-  }, 30_000);
+  it("returns false when Resend rejects the email", async () => {
+    process.env.RESEND_API_KEY = "test-resend-key";
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ message: "Rejected in test" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    await expect(
+      sendThroughGrinderBridge({
+        to: "homeowner@example.com",
+        subject: "Test subject",
+        body: "Test body",
+      }),
+    ).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
