@@ -234,6 +234,8 @@ export default function Home() {
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 });
+  const [hoveredService, setHoveredService] = useState<(typeof services)[number] | null>(null);
+  const [servicePreviewPosition, setServicePreviewPosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const updateProgress = () => {
@@ -249,6 +251,12 @@ export default function Home() {
     if (event.pointerType === "touch") return;
     const bounds = event.currentTarget.getBoundingClientRect();
     setHeroPointer({ x: ((event.clientX - bounds.left) / bounds.width - 0.5) * 2, y: ((event.clientY - bounds.top) / bounds.height - 0.5) * 2 });
+  }
+
+  function handleServicePointerMove(event: PointerEvent<HTMLElement>) {
+    if (!hoveredService || event.pointerType === "touch") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setServicePreviewPosition({ x: event.clientX - bounds.left, y: event.clientY - bounds.top });
   }
 
   const closeMenu = () => setMenuOpen(false);
@@ -354,12 +362,15 @@ export default function Home() {
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">One trusted team for the outside of your home.</h2>
               <p className="mt-5 text-lg text-foreground/65">From glass to gutters, we make the details that define your home look their best.</p>
             </div>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="relative grid gap-6 md:grid-cols-2" onPointerMove={handleServicePointerMove} onPointerLeave={() => setHoveredService(null)}>
+              <div className={`pointer-events-none absolute z-20 hidden w-64 overflow-hidden rounded-2xl border-4 border-white/80 bg-white shadow-2xl transition-[opacity,transform] duration-200 md:block ${hoveredService ? "opacity-100" : "opacity-0"}`} style={{ left: servicePreviewPosition.x, top: servicePreviewPosition.y, transform: `translate(-50%, -50%) rotate(${servicePreviewPosition.x % 2 === 0 ? "-3deg" : "3deg"})` }}>
+                {hoveredService && <><img src={hoveredService.image} alt="" className="h-40 w-full object-cover" /><div className="bg-primary px-4 py-3 text-sm font-bold text-white">{hoveredService.title}<span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">Explore service</span></div></>}
+              </div>
               {services.map((service) => {
                 const Icon = service.icon;
                 const isExpanded = expandedService === service.title;
                 return (
-                  <Card key={service.title} className={`group overflow-hidden rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${service.tone}`}>
+                  <Card key={service.title} onPointerEnter={() => setHoveredService(service)} className={`group overflow-hidden rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${service.tone}`}>
                     <div className="grid min-h-[290px] md:grid-cols-[.9fr_1.1fr]">
                       <div className="relative min-h-[220px] overflow-hidden">
                         <img src={service.image} alt={service.title} className="h-full w-full object-cover grayscale-[15%] transition-transform duration-500 group-hover:scale-105" />
