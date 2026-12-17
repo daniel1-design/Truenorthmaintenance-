@@ -105,16 +105,18 @@ const serviceGuideCopy: Record<string, string> = {
   "The Grinder": "The snow stops, you wake up, and the walkway is already safe to use. That is the relief The Grinder is here to deliver.",
 };
 
-function CrewRunway({ compact = false, message = "Let’s make it shine.", serviceTitle = "Service guide" }: { compact?: boolean; message?: string; serviceTitle?: string }) {
+function FloatingServiceGuide({ serviceTitle, message, progress }: { serviceTitle: string; message: string; progress: number }) {
   return (
-    <div className={`crew-runway ${compact ? "crew-runway-compact" : ""}`} aria-label={`True North crew service guide for ${serviceTitle}`}>
-      <div className="crew-runway-copy"><span className="crew-runway-kicker">True North service guide</span><strong>{serviceTitle}</strong><span>Clear service, clear expectations, and one trusted logo to guide the way.</span></div>
-      <div className="crew-runway-track" aria-hidden="true">
-        <div className="crew-logo-mark"><img src="/assets/logo.webp" alt="" /></div>
-        <div className="crew-stop-label"><span>What you’re paying for</span><strong>{serviceTitle}</strong></div>
-        <div className="crew-bubble crew-bubble-one">{message}</div>
+    <aside className="floating-service-guide" aria-live="polite" aria-label={`True North service guide for ${serviceTitle}`}>
+      <div className="floating-guide-topline"><span>True North guide</span><span>{Math.round(progress * 100)}% through</span></div>
+      <div className="floating-guide-stage">
+        <div className="floating-guide-orbit floating-guide-orbit-one" />
+        <div className="floating-guide-orbit floating-guide-orbit-two" />
+        <div className="floating-guide-logo"><img src="/assets/logo.webp" alt="True North compass logo" /></div>
+        <div className="floating-guide-bubble"><span className="floating-guide-kicker">You’re at a service stop</span><strong>{serviceTitle}</strong><p>{message}</p></div>
       </div>
-    </div>
+      <div className="floating-guide-footer"><span className="floating-guide-dot" /> Scroll to the next stop</div>
+    </aside>
   );
 }
 
@@ -255,6 +257,7 @@ export default function Home() {
   const [expandedService, setExpandedService] = useState(services[0].title);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeGuideTitle, setActiveGuideTitle] = useState(services[0].title);
   const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 });
   const [hoveredService, setHoveredService] = useState<(typeof services)[number] | null>(null);
   const [servicePreviewPosition, setServicePreviewPosition] = useState({ x: 0, y: 0 });
@@ -263,6 +266,16 @@ export default function Home() {
     const updateProgress = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0);
+
+      const guideStops = Array.from(document.querySelectorAll<HTMLElement>("[data-guide-service]"));
+      const viewportCenter = window.innerHeight * 0.46;
+      const activeStop = guideStops.reduce<{ title: string; distance: number } | null>((closest, stop) => {
+        const distance = Math.abs(stop.getBoundingClientRect().top + stop.getBoundingClientRect().height / 2 - viewportCenter);
+        const title = stop.dataset.guideService;
+        if (!title || (closest && closest.distance <= distance)) return closest;
+        return { title, distance };
+      }, null);
+      if (activeStop) setActiveGuideTitle(activeStop.title);
     };
     updateProgress();
     window.addEventListener("scroll", updateProgress, { passive: true });
@@ -282,6 +295,7 @@ export default function Home() {
   }
 
   const closeMenu = () => setMenuOpen(false);
+  const activeGuideMessage = serviceGuideCopy[activeGuideTitle] ?? serviceGuideCopy[services[0].title];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -374,7 +388,6 @@ export default function Home() {
                 <p className="mt-4 text-sm leading-relaxed text-white/70">A careful team and one less thing on your to-do list.</p>
               </div>
             </div>
-            <CrewRunway compact message={serviceGuideCopy["Window Cleaning"]} serviceTitle="Window Cleaning" />
           </div>
         </section>
 
@@ -385,7 +398,6 @@ export default function Home() {
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">One trusted team for the outside of your home.</h2>
               <p className="mt-5 text-lg text-foreground/65">From glass to gutters, we make the details that define your home look their best.</p>
             </div>
-            <CrewRunway message={serviceGuideCopy[hoveredService?.title ?? expandedService] ?? serviceGuideCopy[services[0].title]} serviceTitle={hoveredService?.title ?? expandedService} />
             <div className="relative grid gap-6 md:grid-cols-2" onPointerMove={handleServicePointerMove} onPointerLeave={() => setHoveredService(null)}>
               <div className={`pointer-events-none absolute z-20 hidden w-64 overflow-hidden rounded-2xl border-4 border-white/80 bg-white shadow-2xl transition-[opacity,transform] duration-200 md:block ${hoveredService ? "opacity-100" : "opacity-0"}`} style={{ left: servicePreviewPosition.x, top: servicePreviewPosition.y, transform: `translate(-50%, -50%) rotate(${servicePreviewPosition.x % 2 === 0 ? "-3deg" : "3deg"})` }}>
                 {hoveredService && <><img src={hoveredService.image} alt="" className="h-40 w-full object-cover" /><div className="bg-primary px-4 py-3 text-sm font-bold text-white">{hoveredService.title}<span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">Explore service</span></div></>}
@@ -394,7 +406,7 @@ export default function Home() {
                 const Icon = service.icon;
                 const isExpanded = expandedService === service.title;
                 return (
-                  <Card key={service.title} onPointerEnter={() => setHoveredService(service)} className={`group overflow-hidden rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${service.tone}`}>
+                  <Card key={service.title} data-guide-service={service.title} onPointerEnter={() => setHoveredService(service)} className={`group overflow-hidden rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${service.tone}`}>
                     <div className="grid min-h-[290px] md:grid-cols-[.9fr_1.1fr]">
                       <div className="relative min-h-[220px] overflow-hidden">
                         <img src={service.image} alt={service.title} className="h-full w-full object-cover grayscale-[15%] transition-transform duration-500 group-hover:scale-105" />
@@ -420,11 +432,10 @@ export default function Home() {
 
         <section id="grinder-signup" className="scroll-mt-20 bg-[#e8ecea] py-20 md:py-28">
           <div className="container grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
-            <div className="lg:sticky lg:top-28">
+            <div className="lg:sticky lg:top-28" data-guide-service="The Grinder">
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">The Grinder</p>
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">Put a high schooler on the job.</h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-foreground/65">The Grinder connects Calgary homeowners with hardworking high school students who want to earn extra money by shovelling snow this winter.</p>
-              <CrewRunway compact message={serviceGuideCopy["The Grinder"]} serviceTitle="The Grinder" />
               <img src="/assets/home/grinder.jpg" alt="Snow removal crew clearing a Calgary driveway" className="mt-8 w-full max-w-sm rounded-2xl border border-[#ccd5d3] bg-white shadow-xl" />
             </div>
             <GrinderSignupForm />
@@ -475,6 +486,8 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <FloatingServiceGuide serviceTitle={activeGuideTitle} message={activeGuideMessage} progress={scrollProgress} />
 
       <footer className="bg-[#102f4b] py-12 text-white">
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">

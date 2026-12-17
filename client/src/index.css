@@ -232,6 +232,106 @@
 
 
 @layer components {
+  .floating-service-guide {
+    position: fixed;
+    z-index: 35;
+    right: clamp(1rem, 3vw, 3rem);
+    top: 50%;
+    width: min(300px, calc(100vw - 2rem));
+    overflow: hidden;
+    border: 1px solid rgb(30 58 95 / .16);
+    border-radius: 1.2rem;
+    background: rgb(251 250 247 / .93);
+    box-shadow: 0 22px 55px rgb(20 47 74 / .2);
+    backdrop-filter: blur(16px);
+    transform: translateY(-50%);
+    animation: guide-arrive 700ms both;
+  }
+  .floating-guide-topline,
+  .floating-guide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .7rem .9rem;
+    color: rgb(23 56 79 / .56);
+    font-size: .58rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .floating-guide-topline { border-bottom: 1px solid rgb(30 58 95 / .1); }
+  .floating-guide-topline span:first-child { color: #1e3a5f; }
+  .floating-guide-stage {
+    position: relative;
+    min-height: 220px;
+    overflow: hidden;
+    background: radial-gradient(circle at 22% 50%, rgb(217 179 108 / .3), transparent 33%), linear-gradient(135deg, #17384f, #24566a 65%, #d9b36c);
+  }
+  .floating-guide-orbit {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    width: 108px;
+    height: 108px;
+    border: 1px solid rgb(255 255 255 / .38);
+    border-radius: 50%;
+    transform: translateY(-50%) rotate(20deg) skewX(-12deg);
+  }
+  .floating-guide-orbit::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d9b36c;
+    box-shadow: 0 0 0 4px rgb(217 179 108 / .16);
+  }
+  .floating-guide-orbit-two { width: 142px; height: 74px; border-color: rgb(255 255 255 / .18); transform: translateY(-50%) rotate(-25deg) skewX(-10deg); }
+  .floating-guide-orbit-two::after { top: auto; bottom: -4px; left: 25%; width: 5px; height: 5px; background: white; }
+  .floating-guide-logo {
+    position: absolute;
+    left: 12%;
+    top: 50%;
+    display: grid;
+    width: 82px;
+    height: 82px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / .5);
+    border-radius: 50%;
+    background: rgb(255 255 255 / .9);
+    box-shadow: 0 10px 28px rgb(0 0 0 / .22);
+    transform: translateY(-50%);
+    animation: guide-float 4.5s ease-in-out infinite;
+  }
+  .floating-guide-logo img { width: 59px; height: 59px; object-fit: contain; }
+  .floating-guide-bubble {
+    position: absolute;
+    right: 7%;
+    top: 19px;
+    width: 54%;
+    min-height: 158px;
+    padding: .85rem .9rem;
+    border-radius: 1rem 1rem .3rem 1rem;
+    background: #fffdf8;
+    color: #17384f;
+    box-shadow: 0 9px 22px rgb(0 0 0 / .16);
+    animation: guide-bubble-in 500ms both;
+  }
+  .floating-guide-bubble::after { content: ""; position: absolute; left: -10px; bottom: 20px; border-width: 10px 10px 10px 0; border-style: solid; border-color: transparent #fffdf8 transparent transparent; }
+  .floating-guide-kicker { display: block; color: #b17e2e; font-size: .55rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+  .floating-guide-bubble strong { display: block; margin-top: .35rem; font-family: var(--font-display); font-size: 1.2rem; line-height: 1; }
+  .floating-guide-bubble p { margin-top: .65rem; color: rgb(23 56 79 / .72); font-size: .69rem; line-height: 1.5; }
+  .floating-guide-footer { justify-content: flex-start; gap: .45rem; border-top: 1px solid rgb(30 58 95 / .1); }
+  .floating-guide-dot { width: 6px; height: 6px; border-radius: 50%; background: #d9b36c; box-shadow: 0 0 0 4px rgb(217 179 108 / .18); }
+  @keyframes guide-float { 0%, 100% { margin-top: 0; } 50% { margin-top: -8px; } }
+  @keyframes guide-arrive { from { opacity: 0; transform: translate(22px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+  @keyframes guide-bubble-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+  @media (max-width: 1023px) { .floating-service-guide { right: 1rem; top: auto; bottom: 5.75rem; transform: none; } @keyframes guide-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } } }
+  @media (max-width: 639px) { .floating-service-guide { right: .75rem; bottom: 5.5rem; width: min(270px, calc(100vw - 1.5rem)); } .floating-guide-stage { min-height: 190px; } .floating-guide-logo { width: 68px; height: 68px; } .floating-guide-logo img { width: 48px; height: 48px; } .floating-guide-orbit { width: 92px; height: 92px; } .floating-guide-orbit-two { width: 118px; height: 64px; } .floating-guide-bubble { min-height: 138px; } .floating-guide-bubble strong { font-size: 1.05rem; } .floating-guide-bubble p { font-size: .64rem; } }
+  @media (prefers-reduced-motion: reduce) { .floating-service-guide, .floating-guide-logo, .floating-guide-bubble { animation: none; } }
+
   .crew-runway {
     position: relative;
     isolation: isolate;
