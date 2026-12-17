@@ -280,7 +280,7 @@ export default function Home() {
         <div className="absolute inset-x-0 top-0 h-0.5 origin-left bg-[#d9b36c] transition-transform duration-150" style={{ transform: `scaleX(${scrollProgress})` }} />
         <div className="container flex h-[76px] items-center justify-between">
           <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
-            <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
+            <img src="/assets/logo.webp" alt="True North compass logo" className="h-10 w-10" />
             <div>
               <div className="font-display text-xl font-bold leading-none text-primary">True North</div>
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Home Maintenance Services</div>
@@ -468,7 +468,7 @@ export default function Home() {
 
       <footer className="bg-[#102f4b] py-12 text-white">
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
+          <div><div className="flex items-center gap-3"><img src="/assets/logo.webp" alt="True North compass logo" className="h-9 w-9" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
               <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Gutter repairs</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
           <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:info.truenorthmaintenance.ca@gmail.com" className="hover:text-white">info.truenorthmaintenance.ca@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
