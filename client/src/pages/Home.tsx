@@ -113,7 +113,15 @@ function CrewRunway({ compact = false, message = "Let’s make it shine.", servi
         <div className="crew-stop-label"><span>Now stopping at</span><strong>{serviceTitle}</strong></div>
         <div className="crew-bubble crew-bubble-one"><span className="crew-bubble-kicker">The moment you’re paying for</span>{message}</div>
         <div className="crew-stroller" aria-hidden="true"><span className="crew-stroller-handle" /><span className="crew-stroller-body" /><span className="crew-stroller-wheel crew-stroller-wheel-one" /><span className="crew-stroller-wheel crew-stroller-wheel-two" /></div>
-        <img className="crew-character crew-character-one" src="/assets/characters/crew-transparent.png" alt="" />
+        <div className="crew-puppet crew-character-one">
+          <img className="crew-character" src="/assets/characters/crew-transparent.png" alt="" />
+          <span className="crew-gesture crew-gesture-left" />
+          <span className="crew-gesture crew-gesture-right" />
+          <span className="crew-hand crew-hand-left" />
+          <span className="crew-hand crew-hand-right" />
+          <span className="crew-step crew-step-left" />
+          <span className="crew-step crew-step-right" />
+        </div>
       </div>
     </div>
   );
