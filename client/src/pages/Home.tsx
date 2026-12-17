@@ -21,7 +21,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type PointerEvent, useEffect, useState } from "react";
 
 const services = [
   {
@@ -232,12 +232,31 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedService, setExpandedService] = useState(services[0].title);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0);
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => window.removeEventListener("scroll", updateProgress);
+  }, []);
+
+  function handleHeroPointerMove(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType === "touch") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setHeroPointer({ x: ((event.clientX - bounds.left) / bounds.width - 0.5) * 2, y: ((event.clientY - bounds.top) / bounds.height - 0.5) * 2 });
+  }
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-[#d9dfe2] bg-[#fbfaf7]/95 backdrop-blur-md">
+        <div className="absolute inset-x-0 top-0 h-0.5 origin-left bg-[#d9b36c] transition-transform duration-150" style={{ transform: `scaleX(${scrollProgress})` }} />
         <div className="container flex h-[76px] items-center justify-between">
           <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
             <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
@@ -287,15 +306,17 @@ export default function Home() {
       </header>
 
       <main id="top">
-        <section className="relative isolate overflow-hidden bg-primary">
-          <img src="/manus-storage/hero-background_7105e4ca.png" alt="Rocky Mountain landscape near Calgary" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <section className="relative isolate overflow-hidden bg-primary" onPointerMove={handleHeroPointerMove} onPointerLeave={() => setHeroPointer({ x: 0, y: 0 })}>
+          <img src="/manus-storage/hero-background_7105e4ca.png" alt="Rocky Mountain landscape near Calgary" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 ease-out" style={{ transform: `scale(1.06) translate(${heroPointer.x * -0.8}%, ${heroPointer.y * -0.8}%)` }} />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,37,63,.93)_0%,rgba(16,50,78,.78)_48%,rgba(16,50,78,.22)_100%)]" />
+          <div className="pointer-events-none absolute -right-24 top-16 -z-10 h-96 w-96 rounded-full border border-white/10 transition-transform duration-700 ease-out" style={{ transform: `translate(${heroPointer.x * 16}px, ${heroPointer.y * 16}px) rotate(${heroPointer.x * 4}deg)` }} />
+          <div className="pointer-events-none absolute -right-8 top-32 -z-10 h-64 w-64 rounded-full border border-[#d9b36c]/30 transition-transform duration-700 ease-out" style={{ transform: `translate(${heroPointer.x * -24}px, ${heroPointer.y * -24}px)` }} />
           <div className="container grid min-h-[650px] items-center py-20 md:min-h-[700px] md:grid-cols-[1.1fr_.9fr] md:py-24">
             <div className="max-w-2xl text-white">
               <div className="mb-6 inline-flex items-center gap-2 border-l-2 border-[#d9b36c] pl-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80">
                 Calgary home maintenance, made easy
               </div>
-              <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white md:text-7xl">
+              <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-[-0.05em] text-white md:text-8xl">
                 Your home, clearly cared for.
               </h1>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/82 md:text-xl">
@@ -316,8 +337,8 @@ export default function Home() {
               </div>
               <a href="#services" className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/65 transition-colors hover:text-white">Explore our services <ArrowRight className="h-4 w-4" /></a>
             </div>
-            <div className="hidden justify-end md:flex">
-              <div className="max-w-xs border border-white/20 bg-white/10 p-7 text-white backdrop-blur-sm">
+            <div className="hidden justify-end md:flex" style={{ transform: `translate(${heroPointer.x * 10}px, ${heroPointer.y * 10}px)` }}>
+              <div className="max-w-xs border border-white/20 bg-white/10 p-7 text-white shadow-2xl backdrop-blur-sm transition-transform duration-500 ease-out" style={{ transform: `rotateY(${heroPointer.x * 5}deg) rotateX(${heroPointer.y * -5}deg)` }}>
                 <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-full border border-[#d9b36c] text-[#d9b36c]"><ShieldCheck className="h-6 w-6" /></div>
                 <p className="font-display text-2xl font-bold leading-tight">Professional care. Clearly better.</p>
                 <p className="mt-4 text-sm leading-relaxed text-white/70">A careful team and one less thing on your to-do list.</p>
