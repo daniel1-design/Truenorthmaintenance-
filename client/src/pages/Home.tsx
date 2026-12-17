@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Droplets,
   House,
   Mail,
@@ -116,6 +117,7 @@ function QuoteForm() {
   });
   const hasPricedService = hasWindowCleaning || hasScreenCleaning || hasGutterCleaning || hasSidingCleaning;
   const hasAllQuantities = (!hasWindowCleaning || windowCount > 0) && (!hasScreenCleaning || screenCount > 0);
+  const quoteStep = selectedServices.length === 0 ? 1 : hasAllQuantities ? 3 : 2;
 
   function toggleService(service: string) {
     setSelectedServices((current) => current.includes(service) ? current.filter((item) => item !== service) : [...current, service]);
@@ -149,6 +151,14 @@ function QuoteForm() {
         <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Request a Quote</p><h3 className="mt-2 text-2xl text-primary">Tell us about your project.</h3></div>
         <span className="hidden rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:inline-flex">No obligation</span>
       </div>
+      <div className="mb-6 grid grid-cols-3 gap-2" aria-label="Quote progress">
+        {["Your details", "Choose services", "Review estimate"].map((step, index) => {
+          const number = index + 1;
+          const isActive = number === quoteStep;
+          const isComplete = number < quoteStep;
+          return <div key={step} className={`rounded-full px-2 py-2 text-center text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? "bg-primary text-white" : isComplete ? "bg-[#d8ebe4] text-[#1f7a62]" : "bg-[#e7ecea] text-foreground/45"}`}><span className="mr-1">{isComplete ? "✓" : number}</span>{step}</div>;
+        })}
+      </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium text-primary">Name<input required name="name" type="text" placeholder="Your name" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
@@ -159,7 +169,7 @@ function QuoteForm() {
           <label className="text-sm font-medium text-primary">Property type<select name="propertyType" defaultValue="House" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary"><option>House</option><option>Townhouse</option><option>Condo</option><option>Commercial property</option></select></label>
         </div>
         <label className="block text-sm font-medium text-primary">Service address<input required name="address" type="text" placeholder="Street address, Calgary" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
-        <fieldset><legend className="text-sm font-medium text-primary">Choose your services</legend><p className="mt-1 text-xs text-foreground/55">Prices appear as you select services. Enter quantities below for an exact estimate; True North confirms the final quote after reviewing the home.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{quoteServices.map((service) => <label key={service} className="flex items-center gap-2 text-sm text-foreground/75"><input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="h-4 w-4 accent-[#1e3a5f]" />{service}{service === "Window cleaning" && <span className="text-xs text-foreground/45">from $100</span>}{service === "Gutter cleaning" && <span className="text-xs text-foreground/45">from $150</span>}{service === "Siding cleaning" && <span className="text-xs text-foreground/45">from $200</span>}{service === "Screen cleaning & repair" && <span className="text-xs text-foreground/45">$15/screen</span>}{service === "Gutter repairs" && <span className="text-xs text-foreground/45">custom quote</span>}</label>)}</div></fieldset>
+        <fieldset><legend className="text-sm font-medium text-primary">Choose your services</legend><p className="mt-1 text-xs text-foreground/55">Prices appear as you select services. Enter quantities below for an exact estimate; True North confirms the final quote after reviewing the home.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{quoteServices.map((service) => <label key={service} className={`flex items-center gap-2 rounded-lg border px-3 py-3 text-sm transition-all ${selectedServices.includes(service) ? "border-primary bg-primary/5 text-primary shadow-sm" : "border-[#d5dcda] bg-white text-foreground/75 hover:border-primary/40"}`}><input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="h-4 w-4 accent-[#1e3a5f]" />{service}{service === "Window cleaning" && <span className="ml-auto text-xs text-foreground/45">from $100</span>}{service === "Gutter cleaning" && <span className="ml-auto text-xs text-foreground/45">from $150</span>}{service === "Siding cleaning" && <span className="ml-auto text-xs text-foreground/45">from $200</span>}{service === "Screen cleaning & repair" && <span className="ml-auto text-xs text-foreground/45">$15/screen</span>}{service === "Gutter repairs" && <span className="ml-auto text-xs text-foreground/45">custom quote</span>}</label>)}</div></fieldset>
         {(hasPricedService || selectedServices.includes("Gutter repairs")) && <div className="grid gap-4 border-y border-[#d5dcda] py-4 sm:grid-cols-2">
           {hasWindowCleaning && <label className="text-sm font-medium text-primary">Approx. windows<input required name="windowCount" min="0" type="number" value={windowCount || ""} onChange={(event) => setWindowCount(Number(event.target.value) || 0)} placeholder="Example: 18" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">0–10: $100 · 11–20: $150 · 21–30: $200 · 31+: $350</span></label>}
           {hasScreenCleaning && <label className="text-sm font-medium text-primary">Window screens to clean<input required name="screenCount" min="0" type="number" value={screenCount || ""} onChange={(event) => setScreenCount(Number(event.target.value) || 0)} placeholder="Example: 12" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">$15 per screen</span></label>}
@@ -182,7 +192,7 @@ function QuoteForm() {
         <div className="border border-[#d5dcda] bg-[#eef3f1] p-4 text-xs leading-relaxed text-foreground/65"><p className="font-semibold text-primary">How payment works</p><p className="mt-1">1. Choose your services and review the estimate. 2. True North confirms the scope, availability, and final price. 3. You approve payment through Stripe or use the available e-transfer instructions. No charge is authorized from this estimate form by itself.</p></div>
         <label className="flex items-start gap-2 border border-[#d5dcda] bg-[#f7f8f6] p-3 text-xs leading-relaxed text-foreground/65"><input required type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1e3a5f]" />I understand this is an estimate, that the final price and availability must be confirmed by True North, and that any payment or cancellation/refund terms will be shown before I approve a charge.</label>
         <label className="block text-sm font-medium text-primary">Anything else we should know?<textarea name="notes" rows={3} placeholder="Timing, access notes, or other details" className="mt-1.5 w-full resize-none border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
-        <Button type="submit" disabled={!acceptedTerms} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Send My Quote Request <ArrowRight className="ml-2 h-4 w-4" /></Button>
+        <Button type="submit" disabled={!acceptedTerms} className="w-full bg-primary text-primary-foreground shadow-lg shadow-primary/15 transition-transform hover:-translate-y-0.5 hover:bg-primary/90">Send My Quote Request <ArrowRight className="ml-2 h-4 w-4" /></Button>
         {submitted && <p className="text-center text-xs text-primary">Your email app should open with your request ready to send. We’ll get back to you shortly.</p>}
       </form>
     </div>
@@ -217,6 +227,7 @@ function GrinderSignupForm() {
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedService, setExpandedService] = useState(services[0].title);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -321,8 +332,9 @@ export default function Home() {
             <div className="grid gap-6 md:grid-cols-2">
               {services.map((service) => {
                 const Icon = service.icon;
+                const isExpanded = expandedService === service.title;
                 return (
-                  <Card key={service.title} className={`group overflow-hidden rounded-none border-0 shadow-none ${service.tone}`}>
+                  <Card key={service.title} className={`group overflow-hidden rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${service.tone}`}>
                     <div className="grid min-h-[290px] md:grid-cols-[.9fr_1.1fr]">
                       <div className="relative min-h-[220px] overflow-hidden">
                         <img src={service.image} alt={service.title} className="h-full w-full object-cover grayscale-[15%] transition-transform duration-500 group-hover:scale-105" />
@@ -330,11 +342,13 @@ export default function Home() {
                       </div>
                       <div className="flex flex-col justify-center p-7 md:p-8">
                         <div className="mb-4 flex items-center gap-3 text-primary"><Icon className="h-5 w-5" /><span className="text-[11px] font-bold uppercase tracking-[0.2em]">{service.eyebrow}</span></div>
-                        <h3 className="text-2xl text-primary">{service.title}</h3>
-                        <p className="mt-3 text-[15px] leading-relaxed text-foreground/70">{service.description}</p>
-                        <ul className="mt-5 space-y-2 text-sm text-foreground/75">
-                          {service.benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> {benefit}</li>)}
-                        </ul>
+                        <button type="button" className="flex items-center justify-between gap-4 text-left" onClick={() => setExpandedService(isExpanded ? "" : service.title)} aria-expanded={isExpanded}>
+                          <h3 className="text-2xl text-primary">{service.title}</h3>
+                          <ChevronDown className={`h-5 w-5 shrink-0 text-primary transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-70"}`}><div className="overflow-hidden"><p className="mt-3 text-[15px] leading-relaxed text-foreground/70">{service.description}</p>
+                        <ul className="mt-5 space-y-2 text-sm text-foreground/75">{service.benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> {benefit}</li>)}</ul></div></div>
+                        <a href="#contact" className="mt-6 inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:text-[#b17e2e]">Get a quote <ArrowRight className="h-4 w-4" /></a>
                       </div>
                     </div>
                   </Card>
