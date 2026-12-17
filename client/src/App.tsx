@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import ServicePage, { servicePages } from "@/pages/ServicePage";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -15,6 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      {servicePages.map((service) => <Route key={service.slug} path={`/${service.slug}`} component={() => <ServicePage service={service} />} />)}
       <Route path={"/worker-access"} component={WorkerAccess} />
       <Route path={"/team"} component={WorkerPortal} />
       <Route path={"/team/jobs"} component={WorkerPortal} />

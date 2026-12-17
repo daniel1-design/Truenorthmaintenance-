@@ -2,6 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { calculateQuote } from "@/lib/quote";
+import { servicePages } from "@/pages/ServicePage";
 import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
@@ -95,6 +96,7 @@ const testimonials = [
 ];
 
 const quoteServices = ["Window cleaning", "Gutter cleaning", "Gutter repairs", "Screen cleaning & repair", "Siding cleaning"];
+const serviceSlugByTitle = Object.fromEntries(servicePages.map((service) => [service.shortTitle, service.slug]));
 
 const serviceGuideCopy: Record<string, string> = {
   "Window Cleaning": "It’s a bright morning. You open the blinds and the whole room feels lighter — no streaks, no haze, just the view you forgot you had.",
@@ -418,7 +420,7 @@ export default function Home() {
                         </button>
                         <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-70"}`}><div className="overflow-hidden"><p className="mt-3 text-[15px] leading-relaxed text-foreground/70">{service.description}</p>
                         <ul className="mt-5 space-y-2 text-sm text-foreground/75">{service.benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> {benefit}</li>)}</ul></div></div>
-                        <a href="#contact" className="mt-6 inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:text-[#b17e2e]">Get a quote <ArrowRight className="h-4 w-4" /></a>
+                        <div className="mt-6 flex flex-wrap items-center gap-4"><a href={`/${serviceSlugByTitle[service.title]}`} className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:text-[#b17e2e]">Learn about this service <ArrowRight className="h-4 w-4" /></a><a href="#contact" className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary/60 transition-colors hover:text-primary">Get a quote</a></div>
                       </div>
                     </div>
                   </Card>
