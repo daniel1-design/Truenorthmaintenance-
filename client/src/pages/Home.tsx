@@ -108,20 +108,11 @@ const serviceGuideCopy: Record<string, string> = {
 function CrewRunway({ compact = false, message = "Let’s make it shine.", serviceTitle = "Service guide" }: { compact?: boolean; message?: string; serviceTitle?: string }) {
   return (
     <div className={`crew-runway ${compact ? "crew-runway-compact" : ""}`} aria-label={`True North crew service guide for ${serviceTitle}`}>
-      <div className="crew-runway-copy"><span className="crew-runway-kicker">Meet the True North crew</span><strong>They run the job with you.</strong><span>They arrive, paint the picture, explain the result, and roll on to the next stop.</span></div>
+      <div className="crew-runway-copy"><span className="crew-runway-kicker">True North service guide</span><strong>{serviceTitle}</strong><span>Clear service, clear expectations, and one trusted logo to guide the way.</span></div>
       <div className="crew-runway-track" aria-hidden="true">
-        <div className="crew-stop-label"><span>Now stopping at</span><strong>{serviceTitle}</strong></div>
-        <div className="crew-bubble crew-bubble-one"><span className="crew-bubble-kicker">The moment you’re paying for</span>{message}</div>
-        <div className="crew-stroller" aria-hidden="true"><span className="crew-stroller-handle" /><span className="crew-stroller-body" /><span className="crew-stroller-wheel crew-stroller-wheel-one" /><span className="crew-stroller-wheel crew-stroller-wheel-two" /></div>
-        <div className="crew-puppet crew-character-one">
-          <img className="crew-character" src="/assets/characters/crew-transparent.png" alt="" />
-          <span className="crew-gesture crew-gesture-left" />
-          <span className="crew-gesture crew-gesture-right" />
-          <span className="crew-hand crew-hand-left" />
-          <span className="crew-hand crew-hand-right" />
-          <span className="crew-step crew-step-left" />
-          <span className="crew-step crew-step-right" />
-        </div>
+        <div className="crew-logo-mark"><img src="/assets/logo.webp" alt="" /></div>
+        <div className="crew-stop-label"><span>What you’re paying for</span><strong>{serviceTitle}</strong></div>
+        <div className="crew-bubble crew-bubble-one">{message}</div>
       </div>
     </div>
   );
