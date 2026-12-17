@@ -16,6 +16,7 @@ import {
   MapPin,
   Menu,
   Phone,
+  Snowflake,
   ShieldCheck,
   Sparkles,
   Star,
@@ -74,6 +75,16 @@ const services = [
     icon: House,
     image: "/assets/home/siding.jpg",
     tone: "bg-[#f1eee9]",
+  },
+  {
+    title: "The Grinder Snow Removal",
+    eyebrow: "Snow-day help when you need it",
+    description:
+      "Sign up your Calgary home for snow-day email offers or ask True North about a monthly snow-clearing arrangement for walkways, steps, driveways, and sidewalks.",
+    benefits: ["Snow-day email offers", "Monthly service requests", "Walkways, steps & driveways", "Clear confirmation before service"],
+    icon: Snowflake,
+    image: "/assets/home/grinder.jpg",
+    tone: "bg-[#e8ecea]",
   },
 ];
 
@@ -421,7 +432,7 @@ export default function Home() {
                         </button>
                         <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-70"}`}><div className="overflow-hidden"><p className="mt-3 text-[15px] leading-relaxed text-foreground/70">{service.description}</p>
                         <ul className="mt-5 space-y-2 text-sm text-foreground/75">{service.benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> {benefit}</li>)}</ul></div></div>
-                        <div className="mt-6 flex flex-wrap items-center gap-4"><a href={`/${serviceSlugByTitle[service.title]}`} className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:text-[#b17e2e]">Learn about this service <ArrowRight className="h-4 w-4" /></a><a href="#contact" className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary/60 transition-colors hover:text-primary">Get a quote</a></div>
+                        <div className="mt-6 flex flex-wrap items-center gap-4"><a href={`/${serviceSlugByTitle[service.title]}`} className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:text-[#b17e2e]">Learn about this service <ArrowRight className="h-4 w-4" /></a><a href={service.title === "The Grinder Snow Removal" ? "#grinder-signup" : "#contact"} className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary/60 transition-colors hover:text-primary">{service.title === "The Grinder Snow Removal" ? "Sign up your house" : "Get a quote"}</a></div>
                       </div>
                     </div>
                   </Card>
