@@ -7,6 +7,8 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Droplets,
   House,
   Mail,
@@ -170,6 +172,7 @@ function QuoteForm() {
         </div>
         <label className="block text-sm font-medium text-primary">Service address<input required name="address" type="text" placeholder="Street address, Calgary" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary" /></label>
         <fieldset><legend className="text-sm font-medium text-primary">Choose your services</legend><p className="mt-1 text-xs text-foreground/55">Prices appear as you select services. Enter quantities below for an exact estimate; True North confirms the final quote after reviewing the home.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{quoteServices.map((service) => <label key={service} className={`flex items-center gap-2 rounded-lg border px-3 py-3 text-sm transition-all ${selectedServices.includes(service) ? "border-primary bg-primary/5 text-primary shadow-sm" : "border-[#d5dcda] bg-white text-foreground/75 hover:border-primary/40"}`}><input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="h-4 w-4 accent-[#1e3a5f]" />{service}{service === "Window cleaning" && <span className="ml-auto text-xs text-foreground/45">from $100</span>}{service === "Gutter cleaning" && <span className="ml-auto text-xs text-foreground/45">from $150</span>}{service === "Siding cleaning" && <span className="ml-auto text-xs text-foreground/45">from $200</span>}{service === "Screen cleaning & repair" && <span className="ml-auto text-xs text-foreground/45">$15/screen</span>}{service === "Gutter repairs" && <span className="ml-auto text-xs text-foreground/45">custom quote</span>}</label>)}</div></fieldset>
+        {selectedServices.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[#e8f0ed] px-3 py-2.5 text-xs text-[#1f7a62]"><Sparkles className="h-4 w-4" /><span><strong>{selectedServices.length} service{selectedServices.length === 1 ? "" : "s"} selected.</strong> Keep going to see your estimate update live.</span></div>}
         {(hasPricedService || selectedServices.includes("Gutter repairs")) && <div className="grid gap-4 border-y border-[#d5dcda] py-4 sm:grid-cols-2">
           {hasWindowCleaning && <label className="text-sm font-medium text-primary">Approx. windows<input required name="windowCount" min="0" type="number" value={windowCount || ""} onChange={(event) => setWindowCount(Number(event.target.value) || 0)} placeholder="Example: 18" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">0–10: $100 · 11–20: $150 · 21–30: $200 · 31+: $350</span></label>}
           {hasScreenCleaning && <label className="text-sm font-medium text-primary">Window screens to clean<input required name="screenCount" min="0" type="number" value={screenCount || ""} onChange={(event) => setScreenCount(Number(event.target.value) || 0)} placeholder="Example: 12" className="mt-1.5 w-full border border-[#cbd3d1] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-foreground/50">$15 per screen</span></label>}
@@ -228,6 +231,7 @@ function GrinderSignupForm() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedService, setExpandedService] = useState(services[0].title);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -400,8 +404,9 @@ export default function Home() {
               <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Good words travel</p><h2 className="text-4xl text-primary md:text-5xl">Calgary homeowners,<br />clearly satisfied.</h2></div>
               <div className="flex items-center gap-2 text-sm font-semibold text-primary"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</span> Trusted local service</div>
             </div>
-            <div className="grid gap-6 md:grid-cols-3">
-              {testimonials.map((testimonial) => <Card key={testimonial.author} className="rounded-none border-[#cbd5d4] bg-[#f2f3ef] p-7 shadow-none"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#b99450] text-[#b99450]" />)}</div><p className="mt-6 text-lg italic leading-relaxed text-primary">“{testimonial.quote}”</p><div className="mt-8 border-t border-[#cbd5d4] pt-4"><p className="font-semibold text-primary">{testimonial.author}</p><p className="mt-1 text-sm text-foreground/55">{testimonial.detail}</p></div></Card>)}
+            <div className="relative mx-auto max-w-3xl">
+              <Card className="rounded-2xl border-[#cbd5d4] bg-[#f2f3ef] p-7 shadow-lg md:p-10"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#b99450] text-[#b99450]" />)}</div><p className="mt-6 text-xl italic leading-relaxed text-primary md:text-2xl">“{testimonials[testimonialIndex].quote}”</p><div className="mt-8 flex items-end justify-between gap-4 border-t border-[#cbd5d4] pt-4"><div><p className="font-semibold text-primary">{testimonials[testimonialIndex].author}</p><p className="mt-1 text-sm text-foreground/55">{testimonials[testimonialIndex].detail}</p></div><div className="flex gap-2"><button type="button" aria-label="Previous review" onClick={() => setTestimonialIndex((current) => (current - 1 + testimonials.length) % testimonials.length)} className="rounded-full border border-primary/20 p-2 text-primary transition-colors hover:bg-primary hover:text-white"><ChevronLeft className="h-4 w-4" /></button><button type="button" aria-label="Next review" onClick={() => setTestimonialIndex((current) => (current + 1) % testimonials.length)} className="rounded-full border border-primary/20 p-2 text-primary transition-colors hover:bg-primary hover:text-white"><ChevronRight className="h-4 w-4" /></button></div></div></Card>
+              <div className="mt-4 flex justify-center gap-2">{testimonials.map((testimonial, index) => <button key={testimonial.author} type="button" aria-label={`Show review from ${testimonial.author}`} onClick={() => setTestimonialIndex(index)} className={`h-2 rounded-full transition-all ${index === testimonialIndex ? "w-8 bg-primary" : "w-2 bg-primary/25"}`} />)}</div>
             </div>
           </div>
         </section>
@@ -422,6 +427,7 @@ export default function Home() {
         </div>
         <div className="container mt-10 border-t border-white/15 pt-6 text-xs text-white/45">© 2026 True North Exterior Care. Local. Reliable. Student-owned.</div>
       </footer>
+      <div className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-2xl border border-white/20 bg-[#102f4b]/95 p-2 shadow-2xl backdrop-blur-md md:hidden"><Button asChild className="flex-1 bg-[#d9b36c] text-[#142f4a] hover:bg-[#e6c17f]"><a href="#contact">Get a quote <ArrowRight className="ml-1 h-4 w-4" /></a></Button><Button asChild variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10"><a href="tel:5879668739" aria-label="Call True North"><Phone className="h-4 w-4" /></a></Button></div>
     </div>
   );
 }
