@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Droplets,
   House,
   Mail,
@@ -32,7 +31,7 @@ const services = [
       "Streak-free interior and exterior window cleaning that brings more light into your home and gives your property a polished finish.",
     benefits: ["Interior & exterior glass", "Frames, sills & tracks", "Residential & commercial"],
     icon: Sparkles,
-    image: "/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-2.webp",
+    image: "/assets/home/windows.jpg",
     tone: "bg-[#edf3f5]",
   },
   {
@@ -42,7 +41,7 @@ const services = [
       "Keep water moving where it should. We clear leaves, dirt, and debris so your gutters can protect your roof, siding, and foundation.",
     benefits: ["Full gutter debris removal", "Downspout flow check", "Seasonal maintenance"],
     icon: Droplets,
-    image: "/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-3.webp",
+    image: "/assets/home/gutters.jpg",
     tone: "bg-[#f2eee6]",
   },
   {
@@ -52,7 +51,7 @@ const services = [
       "Address loose sections, damaged seals, sagging gutters, and downspout issues before they lead to bigger problems around your roof and foundation.",
     benefits: ["Loose gutter & bracket repairs", "Leaking joint resealing", "Downspout adjustments"],
     icon: Wrench,
-    image: "/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-3.webp",
+    image: "/assets/home/gutters.jpg",
     tone: "bg-[#e9eef0]",
   },
   {
@@ -62,7 +61,7 @@ const services = [
       "We deep-clean dusty screens and repair common tears, holes, and frame issues to keep your windows looking sharp and your home protected.",
     benefits: ["Screen washing", "Mesh repair & replacement", "Pest protection"],
     icon: Wrench,
-    image: "/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-4.webp",
+    image: "/assets/home/screens.jpg",
     tone: "bg-[#e9f0f2]",
   },
   {
@@ -72,7 +71,7 @@ const services = [
       "Lift away grime, pollen, and buildup from your siding with a careful clean that refreshes your home's curb appeal without the harsh treatment.",
     benefits: ["Gentle exterior washing", "Dirt & pollen removal", "Safe for common siding"],
     icon: House,
-    image: "/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-5.webp",
+    image: "/assets/home/siding.jpg",
     tone: "bg-[#f1eee9]",
   },
 ];
@@ -96,6 +95,19 @@ const testimonials = [
 ];
 
 const quoteServices = ["Window cleaning", "Gutter cleaning", "Gutter repairs", "Screen cleaning & repair", "Siding cleaning"];
+
+function CrewRunway({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`crew-runway ${compact ? "crew-runway-compact" : ""}`} aria-label="True North crew service guide">
+      <div className="crew-runway-copy"><span className="crew-runway-kicker">Meet the True North crew</span><strong>They run the job with you.</strong><span>Windows first. Gutters next. A cleaner home, one section at a time.</span></div>
+      <div className="crew-runway-track" aria-hidden="true">
+        <div className="crew-bubble crew-bubble-one">Let’s make it shine.</div>
+        <div className="crew-bubble crew-bubble-two">Gutters? We’ve got them.</div>
+        <img className="crew-character crew-character-one" src="/assets/characters/crew-window.png" alt="" />
+      </div>
+    </div>
+  );
+}
 
 function QuoteForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -268,7 +280,7 @@ export default function Home() {
         <div className="absolute inset-x-0 top-0 h-0.5 origin-left bg-[#d9b36c] transition-transform duration-150" style={{ transform: `scaleX(${scrollProgress})` }} />
         <div className="container flex h-[76px] items-center justify-between">
           <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-white text-primary"><Compass className="h-6 w-6" /></div>
+            <img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-10 w-10" />
             <div>
               <div className="font-display text-xl font-bold leading-none text-primary">True North</div>
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/55">Home Maintenance Services</div>
@@ -316,7 +328,7 @@ export default function Home() {
 
       <main id="top">
         <section className="relative isolate overflow-hidden bg-primary" onPointerMove={handleHeroPointerMove} onPointerLeave={() => setHeroPointer({ x: 0, y: 0 })}>
-          <img src="/manus-storage/public/async-images/WhG7xXSPG2uYicaEu2ZLJx/image-1.webp" alt="Rocky Mountain landscape near Calgary" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 ease-out" style={{ transform: `scale(1.06) translate(${heroPointer.x * -0.8}%, ${heroPointer.y * -0.8}%)` }} />
+          <img src="/assets/home/hero.jpg" alt="Rocky Mountain landscape near Calgary" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 ease-out" style={{ transform: `scale(1.06) translate(${heroPointer.x * -0.8}%, ${heroPointer.y * -0.8}%)` }} />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,37,63,.93)_0%,rgba(16,50,78,.78)_48%,rgba(16,50,78,.22)_100%)]" />
           <div className="pointer-events-none absolute -right-24 top-16 -z-10 h-96 w-96 rounded-full border border-white/10 transition-transform duration-700 ease-out" style={{ transform: `translate(${heroPointer.x * 16}px, ${heroPointer.y * 16}px) rotate(${heroPointer.x * 4}deg)` }} />
           <div className="pointer-events-none absolute -right-8 top-32 -z-10 h-64 w-64 rounded-full border border-[#d9b36c]/30 transition-transform duration-700 ease-out" style={{ transform: `translate(${heroPointer.x * -24}px, ${heroPointer.y * -24}px)` }} />
@@ -353,6 +365,7 @@ export default function Home() {
                 <p className="mt-4 text-sm leading-relaxed text-white/70">A careful team and one less thing on your to-do list.</p>
               </div>
             </div>
+            <CrewRunway compact />
           </div>
         </section>
 
@@ -363,6 +376,7 @@ export default function Home() {
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">One trusted team for the outside of your home.</h2>
               <p className="mt-5 text-lg text-foreground/65">From glass to gutters, we make the details that define your home look their best.</p>
             </div>
+            <CrewRunway />
             <div className="relative grid gap-6 md:grid-cols-2" onPointerMove={handleServicePointerMove} onPointerLeave={() => setHoveredService(null)}>
               <div className={`pointer-events-none absolute z-20 hidden w-64 overflow-hidden rounded-2xl border-4 border-white/80 bg-white shadow-2xl transition-[opacity,transform] duration-200 md:block ${hoveredService ? "opacity-100" : "opacity-0"}`} style={{ left: servicePreviewPosition.x, top: servicePreviewPosition.y, transform: `translate(-50%, -50%) rotate(${servicePreviewPosition.x % 2 === 0 ? "-3deg" : "3deg"})` }}>
                 {hoveredService && <><img src={hoveredService.image} alt="" className="h-40 w-full object-cover" /><div className="bg-primary px-4 py-3 text-sm font-bold text-white">{hoveredService.title}<span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">Explore service</span></div></>}
@@ -401,7 +415,7 @@ export default function Home() {
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">The Grinder</p>
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">Put a high schooler on the job.</h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-foreground/65">The Grinder connects Calgary homeowners with hardworking high school students who want to earn extra money by shovelling snow this winter.</p>
-              <img src="/manus-storage/public/async-images/HUy5BDPh4LgWleGR9zcr3w/image-1.webp" alt="The Grinder high school student snow-shovelling" className="mt-8 w-full max-w-sm rounded-2xl border border-[#ccd5d3] bg-white shadow-xl" />
+              <img src="/assets/home/grinder.jpg" alt="The Grinder high school student snow-shovelling" className="mt-8 w-full max-w-sm rounded-2xl border border-[#ccd5d3] bg-white shadow-xl" />
             </div>
             <GrinderSignupForm />
           </div>
@@ -454,7 +468,7 @@ export default function Home() {
 
       <footer className="bg-[#102f4b] py-12 text-white">
         <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div><div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white"><Compass className="h-5 w-5" /></div><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
+          <div><div className="flex items-center gap-3"><img src="/manus-storage/logo-compass_da2b273e.png" alt="True North compass logo" className="h-9 w-9" /><span className="font-display text-xl font-bold">True North</span></div><p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">Home maintenance services for Calgary homes and businesses, from windows to siding and everything in between.</p></div>
               <div><h3 className="text-base text-white">Services</h3><ul className="mt-4 space-y-2 text-sm text-white/60"><li>Window cleaning</li><li>Gutter cleaning</li><li>Gutter repairs</li><li>Screen cleaning & repair</li><li>Siding cleaning</li></ul></div>
           <div><h3 className="text-base text-white">Contact</h3><ul className="mt-4 space-y-3 text-sm text-white/60"><li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#d9b36c]" /><a href="tel:5879668739" className="hover:text-white">587-966-8739</a></li><li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#d9b36c]" /><a href="mailto:info.truenorthmaintenance.ca@gmail.com" className="hover:text-white">info.truenorthmaintenance.ca@gmail.com</a></li><li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#d9b36c]" /> Calgary, Alberta</li></ul></div>
         </div>
