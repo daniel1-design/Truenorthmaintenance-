@@ -96,14 +96,13 @@ const testimonials = [
 
 const quoteServices = ["Window cleaning", "Gutter cleaning", "Gutter repairs", "Screen cleaning & repair", "Siding cleaning"];
 
-function CrewRunway({ compact = false }: { compact?: boolean }) {
+function CrewRunway({ compact = false, message = "Let’s make it shine." }: { compact?: boolean; message?: string }) {
   return (
     <div className={`crew-runway ${compact ? "crew-runway-compact" : ""}`} aria-label="True North crew service guide">
       <div className="crew-runway-copy"><span className="crew-runway-kicker">Meet the True North crew</span><strong>They run the job with you.</strong><span>Windows first. Gutters next. A cleaner home, one section at a time.</span></div>
       <div className="crew-runway-track" aria-hidden="true">
-        <div className="crew-bubble crew-bubble-one">Let’s make it shine.</div>
-        <div className="crew-bubble crew-bubble-two">Gutters? We’ve got them.</div>
-        <img className="crew-character crew-character-one" src="/assets/characters/crew-window.png" alt="" />
+        <div className="crew-bubble crew-bubble-one">{message}</div>
+        <img className="crew-character crew-character-one" src="/assets/characters/crew-transparent.png" alt="" />
       </div>
     </div>
   );
@@ -365,7 +364,7 @@ export default function Home() {
                 <p className="mt-4 text-sm leading-relaxed text-white/70">A careful team and one less thing on your to-do list.</p>
               </div>
             </div>
-            <CrewRunway compact />
+            <CrewRunway compact message="Windows first. Let’s get them crystal clear." />
           </div>
         </section>
 
@@ -376,7 +375,7 @@ export default function Home() {
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">One trusted team for the outside of your home.</h2>
               <p className="mt-5 text-lg text-foreground/65">From glass to gutters, we make the details that define your home look their best.</p>
             </div>
-            <CrewRunway />
+            <CrewRunway message="Pick a service — we’ll show you what happens next." />
             <div className="relative grid gap-6 md:grid-cols-2" onPointerMove={handleServicePointerMove} onPointerLeave={() => setHoveredService(null)}>
               <div className={`pointer-events-none absolute z-20 hidden w-64 overflow-hidden rounded-2xl border-4 border-white/80 bg-white shadow-2xl transition-[opacity,transform] duration-200 md:block ${hoveredService ? "opacity-100" : "opacity-0"}`} style={{ left: servicePreviewPosition.x, top: servicePreviewPosition.y, transform: `translate(-50%, -50%) rotate(${servicePreviewPosition.x % 2 === 0 ? "-3deg" : "3deg"})` }}>
                 {hoveredService && <><img src={hoveredService.image} alt="" className="h-40 w-full object-cover" /><div className="bg-primary px-4 py-3 text-sm font-bold text-white">{hoveredService.title}<span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">Explore service</span></div></>}
@@ -415,7 +414,8 @@ export default function Home() {
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">The Grinder</p>
               <h2 className="text-4xl leading-tight text-primary md:text-5xl">Put a high schooler on the job.</h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-foreground/65">The Grinder connects Calgary homeowners with hardworking high school students who want to earn extra money by shovelling snow this winter.</p>
-              <img src="/assets/home/grinder.jpg" alt="The Grinder high school student snow-shovelling" className="mt-8 w-full max-w-sm rounded-2xl border border-[#ccd5d3] bg-white shadow-xl" />
+              <CrewRunway compact message="Snow day? We’re ready to clear the way." />
+              <img src="/assets/home/grinder.jpg" alt="Snow removal crew clearing a Calgary driveway" className="mt-8 w-full max-w-sm rounded-2xl border border-[#ccd5d3] bg-white shadow-xl" />
             </div>
             <GrinderSignupForm />
           </div>
