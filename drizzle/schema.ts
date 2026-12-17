@@ -59,6 +59,7 @@ export const grinderHouses = mysqlTable("grinder_houses", {
   email: varchar("email", { length: 320 }).notNull(),
   phone: varchar("phone", { length: 32 }).notNull(),
   preferredContact: mysqlEnum("preferredContact", ["phone", "email", "text"]).notNull(),
+  servicePlan: mysqlEnum("servicePlan", ["per_snowfall", "monthly"]).default("per_snowfall").notNull(),
   snowAreas: text("snowAreas").notNull(),
   notes: text("notes"),
   active: int("active").default(1).notNull(),

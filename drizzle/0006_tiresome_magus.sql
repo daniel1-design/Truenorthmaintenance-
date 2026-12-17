@@ -1,0 +1,1 @@
+ALTER TABLE `grinder_houses` ADD `servicePlan` enum('per_snowfall','monthly') DEFAULT 'per_snowfall' NOT NULL;

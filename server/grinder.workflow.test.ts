@@ -10,6 +10,7 @@ describe("Grinder workflow", () => {
       email: "sam@example.com",
       phone: "587-555-0100",
       preferredContact: "text",
+      servicePlan: "per_snowfall",
       snowAreas: ["driveway", "sidewalk"],
       notes: "Use side gate.",
     });
@@ -24,6 +25,7 @@ describe("Grinder workflow", () => {
       email: "not-an-email",
       phone: "",
       preferredContact: "phone",
+      servicePlan: "monthly",
       snowAreas: [],
     });
     expect(result.success).toBe(false);

@@ -1,4 +1,4 @@
-type WelcomeInput = { name: string; address: string; postalCode: string };
+type WelcomeInput = { name: string; address: string; postalCode: string; servicePlan: "per_snowfall" | "monthly" };
 type OfferInput = { name: string; snowDate: string; responseUrl: string };
 type CompletionInput = { name: string; address: string; beforePhotoUrl?: string | null; afterPhotoUrl?: string | null };
 
@@ -19,6 +19,9 @@ const paymentNote = [
 ].join("\n");
 
 export function welcomeEmail(input: WelcomeInput) {
+  const planText = input.servicePlan === "monthly"
+    ? "You requested monthly snow-clearing service. True North will contact you to confirm the monthly scope, availability, timing, and price before anything begins."
+    : "You selected snow-day email offers. When a snow-day run is available for your area, True North will email you so you can choose whether you want service that day.";
   return {
     subject: "True North | Grinder registration confirmed",
     body: [
@@ -26,7 +29,9 @@ export function welcomeEmail(input: WelcomeInput) {
       "",
       "This is a confirmation from True North Home Maintenance Services that your home has been registered for The Grinder, our high-school snow-shovelling program in Calgary.",
       "",
-      "We will contact you by email when a snow-day service offer is available. You will be able to review the offer and choose whether you need service that day.",
+      planText,
+      "",
+      "You can accept or decline each snow-day offer. Signing up does not create an automatic charge or guarantee service until True North confirms the details with you.",
       "",
       "Registered service address:",
       `${input.address}, ${input.postalCode}`,

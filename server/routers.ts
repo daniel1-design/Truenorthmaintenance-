@@ -63,6 +63,7 @@ const grinderSignupInput = z.object({
   email: z.string().email().max(320),
   phone: z.string().min(7).max(32),
   preferredContact: z.enum(["phone", "email", "text"]),
+  servicePlan: z.enum(["per_snowfall", "monthly"]),
   snowAreas: z.array(z.enum(["walkway", "steps", "driveway", "sidewalk"])).min(1).max(4),
   notes: z.string().max(2000).optional(),
 });
@@ -74,6 +75,7 @@ export const grinderHouseInput = z.object({
   email: z.string().email().max(320),
   phone: z.string().min(7).max(32),
   preferredContact: z.enum(["phone", "email", "text"]),
+  servicePlan: z.enum(["per_snowfall", "monthly"]),
   snowAreas: z.array(z.enum(["walkway", "steps", "driveway", "sidewalk"])).min(1).max(4),
   notes: z.string().max(2000).optional(),
 });
@@ -210,10 +212,11 @@ export const appRouter = router({
             `Email: ${input.email}`,
             `Phone: ${input.phone}`,
             `Preferred contact: ${input.preferredContact}`,
+            `Service plan: ${input.servicePlan === "monthly" ? "Monthly service request" : "Offer by email after each snowfall"}`,
             `Snow areas: ${input.snowAreas.join(", ")}`,
             `Notes: ${input.notes || "None"}`,
             "",
-            "Owner follow-up: contact the homeowner to confirm availability and pricing.",
+            "Owner follow-up: confirm availability, pricing, and the requested service plan before work begins.",
             "Notification requested for info.truenorthmaintenance.ca@gmail.com.",
           ].join("\n"),
         });
@@ -222,7 +225,7 @@ export const appRouter = router({
       }
       let welcomeSent = false;
       try {
-        welcomeSent = await sendThroughGrinderBridge({ to: input.email, ...welcomeEmail({ name: input.name, address: input.address, postalCode: input.postalCode }) });
+        welcomeSent = await sendThroughGrinderBridge({ to: input.email, ...welcomeEmail({ name: input.name, address: input.address, postalCode: input.postalCode, servicePlan: input.servicePlan }) });
       } catch (error) {
         console.warn("[Grinder] Signup saved but welcome email failed", error);
       }
