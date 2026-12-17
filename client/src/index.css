@@ -332,6 +332,23 @@
   @media (max-width: 639px) { .floating-service-guide { right: .75rem; bottom: 5.5rem; width: min(270px, calc(100vw - 1.5rem)); } .floating-guide-stage { min-height: 190px; } .floating-guide-logo { width: 68px; height: 68px; } .floating-guide-logo img { width: 48px; height: 48px; } .floating-guide-orbit { width: 92px; height: 92px; } .floating-guide-orbit-two { width: 118px; height: 64px; } .floating-guide-bubble { min-height: 138px; } .floating-guide-bubble strong { font-size: 1.05rem; } .floating-guide-bubble p { font-size: .64rem; } }
   @media (prefers-reduced-motion: reduce) { .floating-service-guide, .floating-guide-logo, .floating-guide-bubble { animation: none; } }
 
+  .floating-service-guide { width: auto; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+  .floating-guide-panel { position: absolute; right: 0; bottom: 88px; width: min(286px, calc(100vw - 2rem)); overflow: hidden; border: 1px solid rgb(30 58 95 / .16); border-radius: 1.1rem; background: rgb(251 250 247 / .96); box-shadow: 0 22px 55px rgb(20 47 74 / .2); backdrop-filter: blur(16px); animation: guide-panel-in 240ms ease-out both; }
+  .floating-guide-panel .floating-guide-bubble { position: static; width: auto; min-height: 0; border-radius: 0; box-shadow: none; animation: none; }
+  .floating-guide-panel .floating-guide-bubble::after { display: none; }
+  .floating-guide-logo-button { position: relative; display: grid; width: 78px; height: 78px; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; filter: drop-shadow(0 10px 18px rgb(20 47 74 / .24)); animation: guide-float 4.5s ease-in-out infinite; }
+  .floating-guide-logo-button:focus-visible { outline: 3px solid #d9b36c; outline-offset: 5px; }
+  .floating-guide-logo-button .floating-guide-logo { position: relative; left: auto; top: auto; z-index: 2; width: 64px; height: 64px; transform: none; animation: none; }
+  .floating-guide-logo-button .floating-guide-logo img { width: 47px; height: 47px; }
+  .floating-guide-logo-button .floating-guide-orbit { left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%) rotate(20deg) skewX(-12deg); pointer-events: none; }
+  .floating-guide-logo-button .floating-guide-orbit-two { width: 100px; height: 52px; transform: translate(-50%, -50%) rotate(-25deg) skewX(-10deg); }
+  .floating-guide-logo-button:hover .floating-guide-logo { box-shadow: 0 10px 30px rgb(217 179 108 / .45); }
+  .floating-service-guide.is-open .floating-guide-logo-button { animation-duration: 6s; }
+  .floating-service-guide.is-open .floating-guide-logo-button::after { content: ""; position: absolute; right: -2px; top: 4px; width: 12px; height: 12px; border: 2px solid #fbfaf7; border-radius: 50%; background: #d9b36c; }
+  @keyframes guide-panel-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @media (max-width: 639px) { .floating-guide-panel { bottom: 76px; right: 0; width: min(270px, calc(100vw - 1.5rem)); } .floating-guide-logo-button { width: 70px; height: 70px; } .floating-guide-logo-button .floating-guide-logo { width: 58px; height: 58px; } .floating-guide-logo-button .floating-guide-logo img { width: 42px; height: 42px; } }
+  @media (prefers-reduced-motion: reduce) { .floating-guide-logo-button, .floating-guide-panel { animation: none; } }
+
   .crew-runway {
     position: relative;
     isolation: isolate;

@@ -106,16 +106,14 @@ const serviceGuideCopy: Record<string, string> = {
 };
 
 function FloatingServiceGuide({ serviceTitle, message, progress }: { serviceTitle: string; message: string; progress: number }) {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <aside className="floating-service-guide" aria-live="polite" aria-label={`True North service guide for ${serviceTitle}`}>
-      <div className="floating-guide-topline"><span>True North guide</span><span>{Math.round(progress * 100)}% through</span></div>
-      <div className="floating-guide-stage">
-        <div className="floating-guide-orbit floating-guide-orbit-one" />
-        <div className="floating-guide-orbit floating-guide-orbit-two" />
-        <div className="floating-guide-logo"><img src="/assets/logo.webp" alt="True North compass logo" /></div>
-        <div className="floating-guide-bubble"><span className="floating-guide-kicker">You’re at a service stop</span><strong>{serviceTitle}</strong><p>{message}</p></div>
-      </div>
-      <div className="floating-guide-footer"><span className="floating-guide-dot" /> Scroll to the next stop</div>
+    <aside className={`floating-service-guide ${isOpen ? "is-open" : ""}`} aria-live="polite" aria-label={`True North service guide for ${serviceTitle}`}>
+      {isOpen && <div className="floating-guide-panel"><div className="floating-guide-topline"><span>True North guide</span><span>{Math.round(progress * 100)}% through</span></div><div className="floating-guide-bubble"><span className="floating-guide-kicker">You’re at a service stop</span><strong>{serviceTitle}</strong><p>{message}</p></div><div className="floating-guide-footer"><span className="floating-guide-dot" /> Tap the logo to close</div></div>}
+      <button type="button" className="floating-guide-logo-button" onClick={() => setIsOpen((open) => !open)} aria-expanded={isOpen} aria-label={isOpen ? `Close ${serviceTitle} explanation` : `Explain ${serviceTitle}`}>
+        <span className="floating-guide-orbit floating-guide-orbit-one" /><span className="floating-guide-orbit floating-guide-orbit-two" /><span className="floating-guide-logo"><img src="/assets/logo.webp" alt="True North compass logo" /></span>
+      </button>
     </aside>
   );
 }
