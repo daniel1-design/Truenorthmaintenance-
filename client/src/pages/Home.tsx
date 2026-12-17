@@ -8,8 +8,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Droplets,
   House,
   Mail,
@@ -19,7 +17,6 @@ import {
   Snowflake,
   ShieldCheck,
   Sparkles,
-  Star,
   Wrench,
   X,
 } from "lucide-react";
@@ -85,24 +82,6 @@ const services = [
     icon: Snowflake,
     image: "/assets/home/grinder.jpg",
     tone: "bg-[#e8ecea]",
-  },
-];
-
-const testimonials = [
-  {
-    quote: "The windows looked brand new, and the team was respectful of our home from start to finish.",
-    author: "Sarah M.",
-    detail: "Calgary homeowner",
-  },
-  {
-    quote: "Student-owned, but absolutely professional. Great communication, fair pricing, and excellent work.",
-    author: "James T.",
-    detail: "Calgary homeowner",
-  },
-  {
-    quote: "They cleaned our gutters and siding in one visit. The difference was immediate — highly recommend.",
-    author: "Maria L.",
-    detail: "Calgary homeowner",
   },
 ];
 
@@ -267,7 +246,6 @@ function GrinderSignupForm() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedService, setExpandedService] = useState(services[0].title);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeGuideTitle, setActiveGuideTitle] = useState(services[0].title);
   const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 });
@@ -481,13 +459,13 @@ export default function Home() {
         <section id="testimonials" className="bg-[#dfe6e5] py-20 md:py-28">
           <div className="container">
             <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Good words travel</p><h2 className="text-4xl text-primary md:text-5xl">Calgary homeowners,<br />clearly satisfied.</h2></div>
-              <div className="flex items-center gap-2 text-sm font-semibold text-primary"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#d9b36c] text-[#d9b36c]" />)}</span> Trusted local service</div>
+              <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Local trust matters</p><h2 className="text-4xl text-primary md:text-5xl">Good work should be<br />easy to verify.</h2></div>
+              <p className="max-w-sm text-sm leading-relaxed text-foreground/65">We are building True North one Calgary home at a time. Honest feedback helps neighbours find a dependable local service.</p>
             </div>
-            <div className="relative mx-auto max-w-3xl">
-              <Card className="rounded-2xl border-[#cbd5d4] bg-[#f2f3ef] p-7 shadow-lg md:p-10"><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-4 w-4 fill-[#b99450] text-[#b99450]" />)}</div><p className="mt-6 text-xl italic leading-relaxed text-primary md:text-2xl">“{testimonials[testimonialIndex].quote}”</p><div className="mt-8 flex items-end justify-between gap-4 border-t border-[#cbd5d4] pt-4"><div><p className="font-semibold text-primary">{testimonials[testimonialIndex].author}</p><p className="mt-1 text-sm text-foreground/55">{testimonials[testimonialIndex].detail}</p></div><div className="flex gap-2"><button type="button" aria-label="Previous review" onClick={() => setTestimonialIndex((current) => (current - 1 + testimonials.length) % testimonials.length)} className="rounded-full border border-primary/20 p-2 text-primary transition-colors hover:bg-primary hover:text-white"><ChevronLeft className="h-4 w-4" /></button><button type="button" aria-label="Next review" onClick={() => setTestimonialIndex((current) => (current + 1) % testimonials.length)} className="rounded-full border border-primary/20 p-2 text-primary transition-colors hover:bg-primary hover:text-white"><ChevronRight className="h-4 w-4" /></button></div></div></Card>
-              <div className="mt-4 flex justify-center gap-2">{testimonials.map((testimonial, index) => <button key={testimonial.author} type="button" aria-label={`Show review from ${testimonial.author}`} onClick={() => setTestimonialIndex(index)} className={`h-2 rounded-full transition-all ${index === testimonialIndex ? "w-8 bg-primary" : "w-2 bg-primary/25"}`} />)}</div>
+            <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-3">
+              {["Clear scope before work begins", "Respectful care for your home", "Straightforward follow-up"].map((promise) => <Card key={promise} className="rounded-2xl border-[#cbd5d4] bg-[#f2f3ef] p-6 shadow-sm"><CheckCircle2 className="h-5 w-5 text-[#1f7a62]" /><h3 className="mt-5 text-lg text-primary">{promise}</h3><p className="mt-2 text-sm leading-relaxed text-foreground/60">That is the standard we aim to deliver on every Calgary service request.</p></Card>)}
             </div>
+            <div className="mx-auto mt-8 max-w-4xl rounded-2xl border border-primary/15 bg-[#17384f] p-6 text-white shadow-lg md:flex md:items-center md:justify-between md:gap-8 md:p-8"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d9b36c]">Have we worked on your home?</p><h3 className="mt-2 text-2xl text-white">Your honest review helps Calgary neighbours find us.</h3><p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/65">After a completed service, we welcome genuine feedback—good or bad. We never publish made-up testimonials or ratings.</p></div><a href="https://www.google.com/search?q=True+North+maintenance+Calgary" target="_blank" rel="noreferrer" className="mt-5 inline-flex shrink-0 items-center justify-center rounded-full bg-[#d9b36c] px-5 py-3 text-sm font-bold text-[#17384f] transition-transform hover:-translate-y-0.5 md:mt-0">Find us on Google <ArrowRight className="ml-2 h-4 w-4" /></a></div>
           </div>
         </section>
 
